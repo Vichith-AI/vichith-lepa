@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+dist/
+build/
+*.egg-info/
+.lepa_tmp/
+examples/out/
+examples/cc0_sources/
+examples/ledger.json
