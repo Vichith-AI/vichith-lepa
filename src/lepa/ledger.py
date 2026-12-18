@@ -9,17 +9,22 @@ from pathlib import Path
 import shutil
 import time
 from typing import Any
+from urllib.parse import urlparse
 
 from lepa.diagnostics import Diagnostic, make_response
 from lepa.document import canonical_json
 from lepa.io_utils import elapsed_ms, image_dimensions
 
-ALLOWED_SOURCES = {"polyhaven", "ambientcg", "capture", "user-fab"}
+ALLOWED_SOURCES = {"polyhaven", "ambientcg", "capture", "user-fab", "synthetic"}
+
+_POLYHAVEN_HOSTS = {"polyhaven.com", "www.polyhaven.com", "dl.polyhaven.org", "api.polyhaven.com"}
+_AMBIENTCG_HOSTS = {"ambientcg.com", "www.ambientcg.com", "cdn3.ambientcg.com"}
+_CC0_LICENCES = {"cc0", "cc0-1.0"}
 
 _IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".exr", ".dng"}
 _MAP_ALIASES = {
     "base_color": ("base_color", "basecolor", "albedo", "diffuse", "diff", "color", "col"),
-    "normal": ("normal", "normal_gl", "normal_dx", "nrm", "norm"),
+    "normal": ("normal", "normal_gl", "normal_dx", "nor_gl", "normalgl", "nrm", "norm"),
     "roughness": ("roughness", "rough", "rgh"),
     "metalness": ("metalness", "metallic", "metal", "met"),
     "height": ("height", "displacement", "disp", "bump"),
@@ -28,7 +33,7 @@ _MAP_ALIASES = {
 }
 
 
-def _sha256_file(path: Path) -> str:
+def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as f:
         for chunk in iter(lambda: f.read(65536), b""):
@@ -36,7 +41,7 @@ def _sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def _classify_map_role(filename: str) -> str | None:
+def classify_map_role(filename: str) -> str | None:
     stem = Path(filename).stem.lower()
     for role, aliases in _MAP_ALIASES.items():
         for alias in aliases:
@@ -127,6 +132,100 @@ def _save_ledger(ledger_path: Path, data: dict[str, Any]) -> None:
     ledger_path.write_text(canonical_json(data), encoding="utf-8", newline="\n")
 
 
+def _validate_source_provenance(
+    source: str,
+    url: str,
+    licence: str | None,
+    meta: dict[str, Any],
+    diags: list[Diagnostic],
+) -> None:
+    lic_norm = licence.strip().lower() if isinstance(licence, str) else ""
+    parsed_host = (urlparse(url).hostname or "").lower() if url else ""
+
+    if source == "polyhaven":
+        if parsed_host not in _POLYHAVEN_HOSTS:
+            diags.append(
+                Diagnostic(
+                    code="INVALID_SOURCE_URL",
+                    path="metadata.url",
+                    message=f"Poly Haven asset URL '{url}' must be on polyhaven.com.",
+                    expected="URL with host polyhaven.com",
+                    got=repr(url),
+                    fix="Provide the official https://polyhaven.com/a/<id> URL or use source='synthetic'.",
+                )
+            )
+        if isinstance(licence, str) and licence.strip() and lic_norm not in _CC0_LICENCES:
+            diags.append(
+                Diagnostic(
+                    code="INVALID_LICENCE",
+                    path="metadata.licence",
+                    message=f"Poly Haven asset licence '{licence}' does not match CC0.",
+                    expected="CC0 or CC0-1.0",
+                    got=licence,
+                    fix="Verify the Poly Haven CC0 licence or choose the matching source type.",
+                )
+            )
+    elif source == "ambientcg":
+        if parsed_host not in _AMBIENTCG_HOSTS:
+            diags.append(
+                Diagnostic(
+                    code="INVALID_SOURCE_URL",
+                    path="metadata.url",
+                    message=f"ambientCG asset URL '{url}' must be on ambientcg.com.",
+                    expected="URL with host ambientcg.com",
+                    got=repr(url),
+                    fix="Provide the official https://ambientcg.com/view?id=<id> URL or use source='synthetic'.",
+                )
+            )
+        if isinstance(licence, str) and licence.strip() and lic_norm not in _CC0_LICENCES:
+            diags.append(
+                Diagnostic(
+                    code="INVALID_LICENCE",
+                    path="metadata.licence",
+                    message=f"ambientCG asset licence '{licence}' does not match CC0.",
+                    expected="CC0 or CC0-1.0",
+                    got=licence,
+                    fix="Verify the ambientCG CC0 licence or choose the matching source type.",
+                )
+            )
+    elif source == "synthetic":
+        if isinstance(licence, str) and licence.strip() and lic_norm != "owned":
+            diags.append(
+                Diagnostic(
+                    code="INVALID_LICENCE",
+                    path="metadata.licence",
+                    message=f"Synthetic asset licence must be 'owned', got '{licence}'.",
+                    expected="owned",
+                    got=licence,
+                    fix="Set licence='owned' for synthetic assets created by Lepa.",
+                )
+            )
+        gen = meta.get("generator")
+        if not isinstance(gen, str) or not gen.strip():
+            diags.append(
+                Diagnostic(
+                    code="MISSING_GENERATOR",
+                    path="metadata.generator",
+                    message="Synthetic asset is missing required 'generator' identifier.",
+                    expected="non-empty generator string",
+                    got=repr(gen),
+                    fix="Record the generator name/module in metadata.json.",
+                )
+            )
+        seed = meta.get("seed")
+        if not isinstance(seed, int) or isinstance(seed, bool):
+            diags.append(
+                Diagnostic(
+                    code="MISSING_SEED",
+                    path="metadata.seed",
+                    message="Synthetic asset is missing required integer 'seed'.",
+                    expected="integer seed",
+                    got=repr(seed),
+                    fix="Record the deterministic RNG seed in metadata.json.",
+                )
+            )
+
+
 def ingest_asset(
     folder: str | Path,
     source: str,
@@ -187,7 +286,7 @@ def ingest_asset(
                 code="MISSING_METADATA",
                 path=str(meta_file),
                 message=f"Missing required 'metadata.json' in '{folder_path}'.",
-                expected="metadata.json with id, url, licence, ai_usage, physical_size_m",
+                expected="metadata.json with id, licence, ai_usage, physical_size_m",
                 got="<missing>",
                 fix="Add metadata.json to the asset folder or pass CLI metadata flags.",
             )
@@ -201,11 +300,14 @@ def ingest_asset(
                 code="MISSING_LICENCE",
                 path="metadata.licence",
                 message=f"Asset in '{folder_path}' is missing required 'licence' field.",
-                expected="non-empty licence string (e.g. 'CC0-1.0')",
+                expected="non-empty licence string (e.g. 'CC0-1.0' or 'owned')",
                 got=repr(licence),
                 fix="Specify 'licence' in metadata.json.",
             )
         )
+
+    url = str(meta.get("url") or "")
+    _validate_source_provenance(source, url, licence if isinstance(licence, str) else None, meta, diags)
 
     ai_usage = meta.get("ai_usage")
     if source == "user-fab" and (not isinstance(ai_usage, str) or not ai_usage.strip()):
@@ -264,7 +366,6 @@ def ingest_asset(
     if diags:
         return make_response(ok=False, data=None, diagnostics=diags, cost={"ms": elapsed_ms(t0)})
 
-    # Scan files deterministically
     files_all = sorted(p for p in folder_path.rglob("*") if p.is_file() and p.name != "metadata.json")
     image_files = [p for p in files_all if p.suffix.lower() in _IMAGE_EXTS]
     if not image_files:
@@ -286,7 +387,7 @@ def ingest_asset(
 
     for f in files_all:
         rel = f.relative_to(folder_path).as_posix()
-        sha256_map[rel] = _sha256_file(f)
+        sha256_map[rel] = sha256_file(f)
         if f.suffix.lower() in _IMAGE_EXTS:
             if res is None:
                 try:
@@ -294,7 +395,7 @@ def ingest_asset(
                     res = [w, h]
                 except Exception:
                     pass
-            role = _classify_map_role(f.name)
+            role = classify_map_role(f.name)
             if role and role not in role_files:
                 role_files[role] = str(f.resolve())
 
@@ -306,10 +407,10 @@ def ingest_asset(
     no_ai = _is_no_ai(str(ai_usage), meta)
     grade = str(meta.get("grade") or "standard")
 
-    entry = {
+    entry: dict[str, Any] = {
         "id": str(asset_id),
         "source": source,
-        "url": str(meta.get("url") or ""),
+        "url": url,
         "licence": str(licence),
         "ai_usage": str(ai_usage),
         "acquisition_date": acq_date,
@@ -322,6 +423,9 @@ def ingest_asset(
         "folder": str(folder_path.resolve()),
         "files": role_files,
     }
+    if source == "synthetic":
+        entry["generator"] = str(meta["generator"])
+        entry["seed"] = int(meta["seed"])
 
     if lp.exists():
         loaded = load_ledger(lp)

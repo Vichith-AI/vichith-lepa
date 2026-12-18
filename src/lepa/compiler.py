@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import json
 import math
 from pathlib import Path
+import shutil
 import time
 from typing import Any
 
@@ -12,8 +14,8 @@ from scipy.ndimage import zoom
 
 from lepa.diagnostics import Diagnostic, make_response
 from lepa.document import save_material_document, validate_material_spec
-from lepa.io_utils import elapsed_ms, linear_to_srgb, read_image_float, srgb_to_linear
-from lepa.ledger import load_ledger
+from lepa.io_utils import elapsed_ms, linear_to_srgb, read_image_float, srgb_to_linear, write_png_deterministic
+from lepa.ledger import classify_map_role, load_ledger, sha256_file
 from lepa.masks import bake_mesh_masks
 
 
@@ -214,61 +216,95 @@ def _sample_layer_maps_chunk(
     return accum
 
 
-def _load_source_pbr_maps(entry: dict[str, Any]) -> tuple[dict[str, np.ndarray] | None, Diagnostic | None]:
-    files = entry.get("files", {})
-    if "base_color" not in files:
+def _resolve_and_verify_source_files(
+    entry: dict[str, Any],
+    spec_source: dict[str, Any] | None,
+    package_dir: Path | None,
+) -> tuple[dict[str, Path] | None, dict[str, Path] | None, Diagnostic | None]:
+    """Resolve source role->Path and relpath->Path, verifying sha256 against the ledger."""
+    sid = entry["id"]
+    expected_sha = entry.get("sha256", {})
+    if spec_source is not None and spec_source.get("sha256") != expected_sha:
+        return None, None, Diagnostic(
+            code="PROVENANCE_SHA256_MISMATCH",
+            path=f"sources.{sid}.sha256",
+            message=f"Source '{sid}' sha256 in spec does not match ledger.",
+            expected=str(expected_sha),
+            got=str(spec_source.get("sha256")),
+            fix="Update spec sources from the authoritative ledger.",
+        )
+
+    src_root: Path | None = None
+    if package_dir is not None and (package_dir / "sources" / sid).is_dir():
+        src_root = package_dir / "sources" / sid
+    elif entry.get("folder") and Path(entry["folder"]).is_dir():
+        src_root = Path(entry["folder"])
+
+    if src_root is None:
+        return None, None, Diagnostic(
+            code="MISSING_FOLDER",
+            path=f"sources.{sid}",
+            message=f"Source folder for '{sid}' was not found in ledger path or package directory.",
+            expected="existing source directory",
+            got="<missing>",
+            fix="Restore the source folder or compile from a portable package containing sources/.",
+        )
+
+    rel_paths: dict[str, Path] = {}
+    role_paths: dict[str, Path] = {}
+    for rel, digest in sorted(expected_sha.items()):
+        fp = src_root / rel
+        if not fp.exists():
+            return None, None, Diagnostic(
+                code="MISSING_FILE",
+                path=str(fp),
+                message=f"Source file '{rel}' for '{sid}' is missing from '{src_root}'.",
+                expected="existing source file",
+                got="<missing>",
+                fix="Restore the missing file or re-ingest the asset.",
+            )
+        actual = sha256_file(fp)
+        if actual != digest:
+            return None, None, Diagnostic(
+                code="PROVENANCE_SHA256_MISMATCH",
+                path=str(fp),
+                message=f"SHA-256 mismatch for '{rel}' in source '{sid}'.",
+                expected=digest,
+                got=actual,
+                fix="Restore the unmodified source file or re-ingest.",
+            )
+        rel_paths[rel] = fp
+        role = classify_map_role(fp.name)
+        if role and role not in role_paths:
+            role_paths[role] = fp
+
+    return role_paths, rel_paths, None
+
+
+def _load_source_pbr_maps(sid: str, role_paths: dict[str, Path]) -> tuple[dict[str, np.ndarray] | None, Diagnostic | None]:
+    if "base_color" not in role_paths:
         return None, Diagnostic(
             code="MISSING_SOURCE_MAP",
-            path=f"sources.{entry['id']}.files.base_color",
-            message=f"Source asset '{entry['id']}' is missing 'base_color' map.",
+            path=f"sources.{sid}.files.base_color",
+            message=f"Source asset '{sid}' is missing 'base_color' map.",
             expected="base_color texture file",
             got="<missing>",
             fix="Ensure the asset folder contains a base_color/albedo texture and re-ingest.",
         )
 
-    bc_path = Path(files["base_color"])
-    if not bc_path.exists():
-        return None, Diagnostic(
-            code="MISSING_FILE",
-            path=str(bc_path),
-            message=f"Source texture file '{bc_path}' does not exist.",
-            expected="existing texture file",
-            got="<missing>",
-            fix="Restore the missing file or re-ingest the asset.",
-        )
-
+    bc_path = role_paths["base_color"]
     bc_srgb, _ = read_image_float(bc_path)
     bc_lin = srgb_to_linear(bc_srgb[:, :, :3])
     h, w, _ = bc_lin.shape
 
     def _read_scalar(role: str, default_val: float) -> tuple[np.ndarray | None, Diagnostic | None]:
-        if role not in files:
+        if role not in role_paths:
             return np.full((h, w), default_val, dtype=np.float32), None
-        p = Path(files[role])
-        if not p.exists():
-            return None, Diagnostic(
-                code="MISSING_FILE",
-                path=str(p),
-                message=f"Source texture file '{p}' does not exist.",
-                expected="existing texture file",
-                got="<missing>",
-                fix="Restore the missing file or re-ingest.",
-            )
-        arr, _ = read_image_float(p)
+        arr, _ = read_image_float(role_paths[role])
         return arr[:, :, 0].astype(np.float32), None
 
-    if "normal" in files:
-        np_path = Path(files["normal"])
-        if not np_path.exists():
-            return None, Diagnostic(
-                code="MISSING_FILE",
-                path=str(np_path),
-                message=f"Source normal file '{np_path}' does not exist.",
-                expected="existing normal map",
-                got="<missing>",
-                fix="Restore the missing normal map or re-ingest.",
-            )
-        nrm_raw, _ = read_image_float(np_path)
+    if "normal" in role_paths:
+        nrm_raw, _ = read_image_float(role_paths["normal"])
         nrm = nrm_raw[:, :, :3] * 2.0 - 1.0
         nlen = np.maximum(np.linalg.norm(nrm, axis=-1, keepdims=True), 1e-6)
         nrm = (nrm / nlen).astype(np.float32)
@@ -279,7 +315,7 @@ def _load_source_pbr_maps(entry: dict[str, Any]) -> tuple[dict[str, np.ndarray] 
     rgh, err = _read_scalar("roughness", 0.6)
     if err:
         return None, err
-    if "roughness" not in files and "specular" in files:
+    if "roughness" not in role_paths and "specular" in role_paths:
         spec, err2 = _read_scalar("specular", 0.04)
         if err2:
             return None, err2
@@ -359,8 +395,10 @@ def compile_material(
     ledger_path: str | Path,
     mesh_path: str | Path | None = None,
     resolution_override: int | None = None,
+    package_dir: str | Path | None = None,
+    maps_only: bool = False,
 ) -> dict[str, Any]:
-    """Validate spec, resolve ledger assets, bake mesh masks + layered 4K PBR maps, and write document."""
+    """Validate spec, resolve ledger assets, bake mesh masks + layered 4K PBR maps, and write portable package."""
     t0 = time.perf_counter()
     spec_copy = json_clone(spec)
     if resolution_override is not None:
@@ -375,8 +413,22 @@ def compile_material(
         return ledger_res
     assets = ledger_res["data"]["assets"]
 
+    pkg_in = Path(package_dir) if package_dir is not None else None
+    out_path = Path(out_dir)
+    if pkg_in is not None:
+        # Portable packages are independent of the machine-specific ledger folder.
+        # The ledger remains authoritative for hashes and licence metadata; package
+        # bytes are verified against those hashes before use.
+        assets = json_clone(assets)
+        for sid, entry in assets.items():
+            packaged = pkg_in / "sources" / sid
+            if packaged.is_dir():
+                entry["folder"] = str(packaged)
+
     resolved_sources: dict[str, dict[str, Any]] = {}
+    staged_copies: list[tuple[Path, Path]] = []
     layer_src_maps: list[dict[str, np.ndarray]] = []
+
     for idx, layer in enumerate(spec_copy["layers"]):
         sid = layer["source"]
         if sid not in assets:
@@ -396,50 +448,73 @@ def compile_material(
                 cost={"ms": elapsed_ms(t0)},
             )
         entry = assets[sid]
-        resolved_sources[sid] = entry
-        spec_copy["sources"][sid] = {
-            k: v
-            for k, v in entry.items()
-            if k
-            in {
-                "id",
-                "source",
-                "url",
-                "licence",
-                "ai_usage",
-                "acquisition_date",
-                "sha256",
-                "resolution",
-                "physical_size_m",
-                "redistribute",
-                "no_ai",
-                "grade",
-                "files",
-            }
-        }
-        src_maps, err = _load_source_pbr_maps(entry)
+        spec_src = spec_copy["sources"].get(sid)
+        role_paths, rel_paths, err = _resolve_and_verify_source_files(entry, spec_src, pkg_in)
         if err:
             return make_response(ok=False, data=None, diagnostics=[err], cost={"ms": elapsed_ms(t0)})
+        assert role_paths is not None and rel_paths is not None
+
+        # Relative packaged paths for portable MaterialX
+        rel_role_map: dict[str, str] = {}
+        for rel, src_file in rel_paths.items():
+            dst_file = out_path / "sources" / sid / rel
+            if not maps_only:
+                staged_copies.append((src_file, dst_file))
+            role = classify_map_role(src_file.name)
+            if role and role not in rel_role_map:
+                rel_role_map[role] = f"sources/{sid}/{rel}"
+
+        resolved_sources[sid] = {"files": rel_role_map}
+        # R3: lepa.json stores ONLY asset id + sha256 per source
+        spec_copy["sources"][sid] = {"id": sid, "sha256": entry["sha256"]}
+
+        src_maps, err2 = _load_source_pbr_maps(sid, role_paths)
+        if err2:
+            return make_response(ok=False, data=None, diagnostics=[err2], cost={"ms": elapsed_ms(t0)})
         assert src_maps is not None
         layer_src_maps.append(src_maps)
 
     params = spec_copy["parameters"]
     res = int(params.get("resolution", 4096))
     padding_px = int(params.get("uv_padding_px", 16))
-    eff_mesh = mesh_path or params.get("mesh_path")
+
+    eff_mesh_path: Path | None = None
+    if mesh_path is not None:
+        eff_mesh_path = Path(mesh_path)
+    elif params.get("mesh_path"):
+        mp = Path(params["mesh_path"])
+        eff_mesh_path = (pkg_in / mp) if (pkg_in is not None and not mp.is_absolute() and (pkg_in / mp).exists()) else mp
 
     mesh_masks: dict[str, np.ndarray] = {}
-    if eff_mesh is not None:
+    if eff_mesh_path is not None:
         mask_res = min(res, 192)
-        m_out = bake_mesh_masks(eff_mesh, resolution=mask_res, padding_px=min(padding_px, 16), ao_samples=16)
+        m_out = bake_mesh_masks(eff_mesh_path, resolution=mask_res, padding_px=min(padding_px, 16), ao_samples=16)
         if not m_out["ok"]:
             return m_out
+
+        mesh_rel = f"mesh/{eff_mesh_path.name}"
+        spec_copy["parameters"]["mesh_path"] = mesh_rel
+        staged_copies.append((eff_mesh_path, out_path / mesh_rel))
+        if eff_mesh_path.suffix.lower() == ".gltf":
+            for bin_f in eff_mesh_path.parent.glob("*.bin"):
+                staged_copies.append((bin_f, out_path / "mesh" / bin_f.name))
+
+        # Copy staged source/mesh files before saving document
+        for src_f, dst_f in staged_copies:
+            if src_f.resolve() != dst_f.resolve():
+                dst_f.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(src_f, dst_f)
+
         if not m_out["data"]["has_uvs"]:
             spec_copy["parameters"]["has_uvs"] = False
-            return save_material_document(spec_copy, out_dir, maps=None, resolved_sources=resolved_sources)
+            return save_material_document(spec_copy, out_path, maps=None, resolved_sources=resolved_sources)
         spec_copy["parameters"]["has_uvs"] = True
-        spec_copy["parameters"]["mesh_path"] = Path(eff_mesh).as_posix()
         mesh_masks = m_out["data"]["masks"]
+    else:
+        for src_f, dst_f in staged_copies:
+            if src_f.resolve() != dst_f.resolve():
+                dst_f.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(src_f, dst_f)
 
     phys_scale = float(spec_copy["physical_scale_m"])
     u_row = (np.arange(res, dtype=np.float32) + 0.5) / float(res)
@@ -522,7 +597,30 @@ def compile_material(
         "ao": np.clip(out_ao, 0.0, 1.0),
     }
 
-    saved = save_material_document(spec_copy, out_dir, maps=baked_maps, resolved_sources=resolved_sources)
+    if maps_only:
+        return make_response(
+            ok=True,
+            data={"maps": baked_maps, "resolution": res},
+            diagnostics=[],
+            cost={"ms": elapsed_ms(t0)},
+        )
+
+    if mesh_masks:
+        needed_masks = {
+            layer["mask"]["primitive"]
+            for idx, layer in enumerate(spec_copy["layers"])
+            if idx > 0 and isinstance(layer.get("mask"), dict) and layer["mask"].get("primitive")
+        }
+        needed_masks.update(
+            mdef["primitive"]
+            for mdef in spec_copy.get("masks", {}).values()
+            if isinstance(mdef, dict) and mdef.get("primitive")
+        )
+        for prim in sorted(needed_masks):
+            if prim in mesh_masks:
+                write_png_deterministic(out_path / "masks" / f"{prim}.png", mesh_masks[prim], bit_depth=8)
+
+    saved = save_material_document(spec_copy, out_path, maps=baked_maps, resolved_sources=resolved_sources)
     if not saved["ok"]:
         return saved
     saved["cost"] = {"ms": elapsed_ms(t0)}

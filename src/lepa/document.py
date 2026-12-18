@@ -33,21 +33,8 @@ _LAYER_MASK_ALLOWED = {"primitive", "invert", "levels", "noise_breakup"}
 _LEVELS_ALLOWED = {"in_low", "in_high", "gamma", "out_low", "out_high"}
 _NOISE_ALLOWED = {"amount", "scale", "octaves", "seed"}
 _MASK_DEF_ALLOWED = {"primitive", "samples", "ray_length_m", "edge_angle_deg", "edge_radius_m", "up_axis"}
-_SOURCE_ALLOWED = {
-    "id",
-    "source",
-    "url",
-    "licence",
-    "ai_usage",
-    "acquisition_date",
-    "sha256",
-    "resolution",
-    "physical_size_m",
-    "redistribute",
-    "no_ai",
-    "grade",
-    "files",
-}
+_SOURCE_ALLOWED = {"id", "sha256"}
+_SOURCE_REQUIRED = {"id", "sha256"}
 _JUDGE_ALLOWED = {"passed", "metrics", "checks", "export_mode", "diagnostics"}
 _MASK_PRIMITIVES = {
     "ao",
@@ -258,7 +245,29 @@ def validate_material_spec(spec: Any) -> dict[str, Any]:
         )
     else:
         for sid, srec in sorted(spec["sources"].items()):
-            _check_dict_keys(srec, f"sources.{sid}", _SOURCE_ALLOWED, None, diags)
+            if _check_dict_keys(srec, f"sources.{sid}", _SOURCE_ALLOWED, _SOURCE_REQUIRED, diags):
+                if srec.get("id") != sid:
+                    diags.append(
+                        Diagnostic(
+                            code="INVALID_VALUE",
+                            path=f"sources.{sid}.id",
+                            message=f"Source key '{sid}' does not match source.id '{srec.get('id')}'.",
+                            expected=sid,
+                            got=repr(srec.get("id")),
+                            fix=f"Set sources.{sid}.id to '{sid}'.",
+                        )
+                    )
+                if not isinstance(srec.get("sha256"), (dict, str)) or not srec.get("sha256"):
+                    diags.append(
+                        Diagnostic(
+                            code="INVALID_VALUE",
+                            path=f"sources.{sid}.sha256",
+                            message=f"Source '{sid}' must have non-empty sha256 provenance.",
+                            expected="non-empty sha256 map or digest",
+                            got=repr(srec.get("sha256")),
+                            fix="Compile via ledger so sha256 digests are recorded.",
+                        )
+                    )
 
     if spec["last_judge_report"] is not None:
         _check_dict_keys(spec["last_judge_report"], "last_judge_report", _JUDGE_ALLOWED, None, diags)
@@ -340,13 +349,14 @@ def build_openpbr_mtlx(
 
     for idx, layer in enumerate(spec["layers"]):
         src_id = layer["source"]
-        src_files = {}
+        src_files: dict[str, str] | None = None
         if resolved_sources and src_id in resolved_sources:
             src_files = resolved_sources[src_id].get("files", {})
-        albedo_file = src_files.get("base_color", f"sources/{src_id}/base_color.png")
-        rough_file = src_files.get("roughness", f"sources/{src_id}/roughness.png")
-        metal_file = src_files.get("metalness", f"sources/{src_id}/metalness.png")
-        normal_file = src_files.get("normal", f"sources/{src_id}/normal.png")
+
+        albedo_file = src_files["base_color"] if (src_files is not None and "base_color" in src_files) else (f"sources/{src_id}/base_color.png" if src_files is None else None)
+        rough_file = src_files["roughness"] if (src_files is not None and "roughness" in src_files) else (f"sources/{src_id}/roughness.png" if src_files is None else None)
+        metal_file = src_files["metalness"] if (src_files is not None and "metalness" in src_files) else (f"sources/{src_id}/metalness.png" if src_files is None else None)
+        normal_file = src_files["normal"] if (src_files is not None and "normal" in src_files) else (f"sources/{src_id}/normal.png" if src_files is None else None)
 
         repeats = phys_scale / float(layer["scale_m"])
         rot = float(layer.get("rotation_deg", 0.0))
@@ -360,64 +370,92 @@ def build_openpbr_mtlx(
             _wire_input(scaled_p, "in1", "vector3", pos_node)
             _set_input(scaled_p, "in2", "vector3", mx.Vector3(inv_scale, inv_scale, inv_scale))
 
-            img_col = ng_layers.addNode("triplanarprojection", f"L{idx}_col_tri", "color3")
-            _set_input(img_col, "filex", "filename", albedo_file)
-            _set_input(img_col, "filey", "filename", albedo_file)
-            _set_input(img_col, "filez", "filename", albedo_file)
-            _wire_input(img_col, "position", "vector3", scaled_p)
-            _wire_input(img_col, "normal", "vector3", nrm_node)
+            if albedo_file:
+                img_col = ng_layers.addNode("triplanarprojection", f"L{idx}_col_tri", "color3")
+                _set_input(img_col, "filex", "filename", albedo_file)
+                _set_input(img_col, "filey", "filename", albedo_file)
+                _set_input(img_col, "filez", "filename", albedo_file)
+                _wire_input(img_col, "position", "vector3", scaled_p)
+                _wire_input(img_col, "normal", "vector3", nrm_node)
+            else:
+                img_col = ng_layers.addNode("constant", f"L{idx}_col_const", "color3")
+                _set_input(img_col, "value", "color3", mx.Color3(0.5, 0.5, 0.5))
 
-            img_rgh = ng_layers.addNode("triplanarprojection", f"L{idx}_rgh_tri", "float")
-            _set_input(img_rgh, "filex", "filename", rough_file)
-            _set_input(img_rgh, "filey", "filename", rough_file)
-            _set_input(img_rgh, "filez", "filename", rough_file)
-            _wire_input(img_rgh, "position", "vector3", scaled_p)
-            _wire_input(img_rgh, "normal", "vector3", nrm_node)
+            if rough_file:
+                img_rgh = ng_layers.addNode("triplanarprojection", f"L{idx}_rgh_tri", "float")
+                _set_input(img_rgh, "filex", "filename", rough_file)
+                _set_input(img_rgh, "filey", "filename", rough_file)
+                _set_input(img_rgh, "filez", "filename", rough_file)
+                _wire_input(img_rgh, "position", "vector3", scaled_p)
+                _wire_input(img_rgh, "normal", "vector3", nrm_node)
+            else:
+                img_rgh = ng_layers.addNode("constant", f"L{idx}_rgh_const", "float")
+                _set_input(img_rgh, "value", "float", 0.6)
 
-            img_met = ng_layers.addNode("triplanarprojection", f"L{idx}_met_tri", "float")
-            _set_input(img_met, "filex", "filename", metal_file)
-            _set_input(img_met, "filey", "filename", metal_file)
-            _set_input(img_met, "filez", "filename", metal_file)
-            _wire_input(img_met, "position", "vector3", scaled_p)
-            _wire_input(img_met, "normal", "vector3", nrm_node)
+            if metal_file:
+                img_met = ng_layers.addNode("triplanarprojection", f"L{idx}_met_tri", "float")
+                _set_input(img_met, "filex", "filename", metal_file)
+                _set_input(img_met, "filey", "filename", metal_file)
+                _set_input(img_met, "filez", "filename", metal_file)
+                _wire_input(img_met, "position", "vector3", scaled_p)
+                _wire_input(img_met, "normal", "vector3", nrm_node)
+            else:
+                img_met = ng_layers.addNode("constant", f"L{idx}_met_const", "float")
+                _set_input(img_met, "value", "float", 0.0)
 
-            img_nrm = ng_layers.addNode("triplanarprojection", f"L{idx}_nrm_tri", "vector3")
-            _set_input(img_nrm, "filex", "filename", normal_file)
-            _set_input(img_nrm, "filey", "filename", normal_file)
-            _set_input(img_nrm, "filez", "filename", normal_file)
-            _wire_input(img_nrm, "position", "vector3", scaled_p)
-            _wire_input(img_nrm, "normal", "vector3", nrm_node)
+            if normal_file:
+                img_nrm = ng_layers.addNode("triplanarprojection", f"L{idx}_nrm_tri", "vector3")
+                _set_input(img_nrm, "filex", "filename", normal_file)
+                _set_input(img_nrm, "filey", "filename", normal_file)
+                _set_input(img_nrm, "filez", "filename", normal_file)
+                _wire_input(img_nrm, "position", "vector3", scaled_p)
+                _wire_input(img_nrm, "normal", "vector3", nrm_node)
+            else:
+                img_nrm = ng_layers.addNode("constant", f"L{idx}_nrm_const", "vector3")
+                _set_input(img_nrm, "value", "vector3", mx.Vector3(0.0, 0.0, 1.0))
         else:
             p2d = ng_layers.addNode("place2d", f"L{idx}_place2d", "vector2")
             _wire_input(p2d, "texcoord", "vector2", uv_node)
             _set_input(p2d, "scale", "vector2", mx.Vector2(repeats, repeats))
             _set_input(p2d, "rotate", "float", rot)
 
-            if use_hex:
-                img_col = ng_layers.addNode("hextiledimage", f"L{idx}_col_hex", "color3")
+            if albedo_file:
+                if use_hex:
+                    img_col = ng_layers.addNode("hextiledimage", f"L{idx}_col_hex", "color3")
+                else:
+                    img_col = ng_layers.addNode("image", f"L{idx}_col_img", "color3")
                 _set_input(img_col, "file", "filename", albedo_file)
                 _wire_input(img_col, "texcoord", "vector2", p2d)
-
-                img_nrm_raw = ng_layers.addNode("hextilednormalmap", f"L{idx}_nrm_hex", "vector3")
-                _set_input(img_nrm_raw, "file", "filename", normal_file)
-                _wire_input(img_nrm_raw, "texcoord", "vector2", p2d)
-                img_nrm = img_nrm_raw
             else:
-                img_col = ng_layers.addNode("image", f"L{idx}_col_img", "color3")
-                _set_input(img_col, "file", "filename", albedo_file)
-                _wire_input(img_col, "texcoord", "vector2", p2d)
+                img_col = ng_layers.addNode("constant", f"L{idx}_col_const", "color3")
+                _set_input(img_col, "value", "color3", mx.Color3(0.5, 0.5, 0.5))
 
-                img_nrm = ng_layers.addNode("image", f"L{idx}_nrm_img", "vector3")
+            if normal_file:
+                if use_hex:
+                    img_nrm = ng_layers.addNode("hextilednormalmap", f"L{idx}_nrm_hex", "vector3")
+                else:
+                    img_nrm = ng_layers.addNode("image", f"L{idx}_nrm_img", "vector3")
                 _set_input(img_nrm, "file", "filename", normal_file)
                 _wire_input(img_nrm, "texcoord", "vector2", p2d)
+            else:
+                img_nrm = ng_layers.addNode("constant", f"L{idx}_nrm_const", "vector3")
+                _set_input(img_nrm, "value", "vector3", mx.Vector3(0.0, 0.0, 1.0))
 
-            img_rgh = ng_layers.addNode("image", f"L{idx}_rgh_img", "float")
-            _set_input(img_rgh, "file", "filename", rough_file)
-            _wire_input(img_rgh, "texcoord", "vector2", p2d)
+            if rough_file:
+                img_rgh = ng_layers.addNode("image", f"L{idx}_rgh_img", "float")
+                _set_input(img_rgh, "file", "filename", rough_file)
+                _wire_input(img_rgh, "texcoord", "vector2", p2d)
+            else:
+                img_rgh = ng_layers.addNode("constant", f"L{idx}_rgh_const", "float")
+                _set_input(img_rgh, "value", "float", 0.6)
 
-            img_met = ng_layers.addNode("image", f"L{idx}_met_img", "float")
-            _set_input(img_met, "file", "filename", metal_file)
-            _wire_input(img_met, "texcoord", "vector2", p2d)
+            if metal_file:
+                img_met = ng_layers.addNode("image", f"L{idx}_met_img", "float")
+                _set_input(img_met, "file", "filename", metal_file)
+                _wire_input(img_met, "texcoord", "vector2", p2d)
+            else:
+                img_met = ng_layers.addNode("constant", f"L{idx}_met_const", "float")
+                _set_input(img_met, "value", "float", 0.0)
 
         tinted = ng_layers.addNode("multiply", f"L{idx}_tint", "color3")
         _wire_input(tinted, "in1", "color3", img_col)
@@ -431,9 +469,9 @@ def build_openpbr_mtlx(
         else:
             mask_cfg = layer.get("mask") or {"primitive": "constant"}
             prim = mask_cfg.get("primitive", "constant")
-            if prim == "world_up":
+            if prim == "world_up" and not has_uvs:
                 m_base: mx.Node = clamp_up
-            elif prim == "height":
+            elif prim == "height" and not has_uvs:
                 m_base = height_remap
             elif prim == "constant" or not has_uvs:
                 m_const = ng_layers.addNode("constant", f"L{idx}_mask_const", "float")
@@ -559,9 +597,10 @@ def build_openpbr_mtlx(
     if not valid:
         raise RuntimeError(f"Generated MaterialX document failed validation: {msg}")
 
-    # Remove imported stdlib elements before serializing? Wait: MaterialX writeToXmlString
-    # writes only elements in doc's own source URI (excludes imported stdlib automatically).
-    return mx.writeToXmlString(doc)
+    write_opts = mx.XmlWriteOptions()
+    write_opts.writeXIncludeEnable = False
+    write_opts.elementPredicate = lambda elem: not elem.hasSourceUri()
+    return mx.writeToXmlString(doc, write_opts)
 
 
 def save_material_document(
@@ -632,3 +671,134 @@ def load_material_spec(path: str | Path) -> dict[str, Any]:
     if not val["ok"]:
         return val
     return make_response(ok=True, data=data, diagnostics=[], cost={"ms": elapsed_ms(t0)})
+
+
+def _is_abs_or_traversal(path_str: str) -> bool:
+    if not path_str:
+        return False
+    p = Path(path_str)
+    if p.is_absolute() or path_str.startswith("/") or path_str.startswith("\\"):
+        return True
+    if len(path_str) >= 2 and path_str[1] == ":":
+        return True
+    if ".." in p.parts:
+        return True
+    return False
+
+
+def validate_portable_package(package_dir: str | Path) -> dict[str, Any]:
+    """Verify a built material folder is self-contained: no absolute paths, no xi:include, all files present."""
+    t0 = time.perf_counter()
+    pkg = Path(package_dir)
+    lepa_json = pkg / "lepa.json"
+    spec_res = load_material_spec(lepa_json)
+    if not spec_res["ok"]:
+        return spec_res
+    spec = spec_res["data"]
+
+    diags: list[Diagnostic] = []
+    mesh_rel = spec.get("parameters", {}).get("mesh_path")
+    if isinstance(mesh_rel, str):
+        if _is_abs_or_traversal(mesh_rel):
+            diags.append(
+                Diagnostic(
+                    code="ABSOLUTE_PATH_FORBIDDEN",
+                    path="parameters.mesh_path",
+                    message=f"Portable package contains non-relative mesh_path '{mesh_rel}'.",
+                    expected="relative path inside package",
+                    got=mesh_rel,
+                    fix="Store the mesh inside the package under 'mesh/' with a relative path.",
+                )
+            )
+        elif not (pkg / mesh_rel).exists():
+            diags.append(
+                Diagnostic(
+                    code="MISSING_REFERENCED_FILE",
+                    path=f"parameters.mesh_path",
+                    message=f"Referenced mesh '{mesh_rel}' is missing from package '{pkg}'.",
+                    expected=f"existing file {pkg / mesh_rel}",
+                    got="<missing>",
+                    fix="Rebuild with mesh packaged inside the output folder.",
+                )
+            )
+
+    mtlx_path = pkg / f"{spec['name']}.mtlx"
+    if not mtlx_path.exists():
+        diags.append(
+            Diagnostic(
+                code="MISSING_FILE",
+                path=str(mtlx_path),
+                message=f"MaterialX file '{mtlx_path}' is missing.",
+                expected="existing .mtlx file",
+                got="<missing>",
+                fix="Rebuild the material package.",
+            )
+        )
+        return make_response(ok=False, data=None, diagnostics=diags, cost={"ms": elapsed_ms(t0)})
+
+    mtlx_text = mtlx_path.read_text(encoding="utf-8")
+    if "xi:include" in mtlx_text:
+        diags.append(
+            Diagnostic(
+                code="XI_INCLUDE_FORBIDDEN",
+                path=str(mtlx_path),
+                message="MaterialX file contains 'xi:include' which breaks portability.",
+                expected="no xi:include directives",
+                got="xi:include",
+                fix="Load MaterialX standard libraries by search path instead of xi:include.",
+            )
+        )
+
+    doc = mx.createDocument()
+    stdlib = mx.createDocument()
+    mx.loadLibraries(mx.getDefaultDataLibraryFolders(), mx.getDefaultDataSearchPath(), stdlib)
+    doc.importLibrary(stdlib)
+    mx.readFromXmlString(doc, mtlx_text)
+    valid, msg = doc.validate()
+    if not valid:
+        diags.append(
+            Diagnostic(
+                code="INVALID_MTLX",
+                path=str(mtlx_path),
+                message=f"MaterialX validation failed: {msg}",
+                expected="valid MaterialX OpenPBR document",
+                got=msg,
+                fix="Fix MaterialX node graph wiring.",
+            )
+        )
+
+    referenced_files: list[str] = []
+    for elem in doc.traverseTree():
+        if elem.isA(mx.Input) and elem.getType() == "filename":
+            val = elem.getValueString()
+            if val:
+                referenced_files.append(val)
+                if _is_abs_or_traversal(val):
+                    diags.append(
+                        Diagnostic(
+                            code="ABSOLUTE_PATH_FORBIDDEN",
+                            path=f"{mtlx_path.name}:{elem.getNamePath()}",
+                            message=f"MaterialX filename input '{val}' must be a relative path.",
+                            expected="relative path inside package",
+                            got=val,
+                            fix="Package all assets locally and emit relative paths in .mtlx.",
+                        )
+                    )
+                elif not (pkg / val).exists():
+                    diags.append(
+                        Diagnostic(
+                            code="MISSING_REFERENCED_FILE",
+                            path=f"{mtlx_path.name}:{elem.getNamePath()}",
+                            message=f"Referenced file '{val}' does not exist in package '{pkg}'.",
+                            expected=f"existing file {pkg / val}",
+                            got="<missing>",
+                            fix="Ensure all source maps, masks, and baked textures are written inside the package.",
+                        )
+                    )
+
+    return make_response(
+        ok=len(diags) == 0,
+        data={"portable": len(diags) == 0, "referenced_files": sorted(set(referenced_files))},
+        diagnostics=diags,
+        cost={"ms": elapsed_ms(t0)},
+    )

@@ -1,0 +1,895 @@
+{
+  "assets": {
+    "Asphalt033": {
+      "acquisition_date": "2026-11-27",
+      "ai_usage": "none",
+      "files": {
+        "ao": "D:\\Lepa\\examples\\real_cc0_calib\\Asphalt033\\ao.jpg",
+        "base_color": "D:\\Lepa\\examples\\real_cc0_calib\\Asphalt033\\base_color.jpg",
+        "height": "D:\\Lepa\\examples\\real_cc0_calib\\Asphalt033\\height.jpg",
+        "normal": "D:\\Lepa\\examples\\real_cc0_calib\\Asphalt033\\normal.jpg",
+        "roughness": "D:\\Lepa\\examples\\real_cc0_calib\\Asphalt033\\roughness.jpg"
+      },
+      "folder": "D:\\Lepa\\examples\\real_cc0_calib\\Asphalt033",
+      "grade": "standard",
+      "id": "Asphalt033",
+      "licence": "CC0-1.0",
+      "no_ai": false,
+      "physical_size_m": [
+        2.0,
+        2.0
+      ],
+      "redistribute": true,
+      "resolution": [
+        1024,
+        1024
+      ],
+      "sha256": {
+        "ao.jpg": "3df2051b62cfbdbca1d493a078d5cdcd9f9f7727e5fa5bf3b648426badc08911",
+        "base_color.jpg": "126edfd31019dcc0e108ce6966eb0c23f772f130a3abcc3be6daedc590cbb7f8",
+        "height.jpg": "c20231712f016fee9e7d61e29bf6d2e3a858f40074826615c8c8f406748704dd",
+        "normal.jpg": "34bf3e95a41a3856c291d2cb039dc75e5a72cc9499343248c6c7e9c1a91a9336",
+        "roughness.jpg": "ab1dee12de196e7f1462fd01ebb629e0ae68af9de08c26d38abd2d11dfe2022a"
+      },
+      "source": "ambientcg",
+      "url": "https://ambientcg.com/view?id=Asphalt033"
+    },
+    "Asphalt033_4k": {
+      "acquisition_date": "2026-11-27",
+      "ai_usage": "none",
+      "files": {
+        "ao": "D:\\Lepa\\examples\\real_cc0_4k\\Asphalt033_4k\\ao.jpg",
+        "base_color": "D:\\Lepa\\examples\\real_cc0_4k\\Asphalt033_4k\\base_color.jpg",
+        "height": "D:\\Lepa\\examples\\real_cc0_4k\\Asphalt033_4k\\height.jpg",
+        "normal": "D:\\Lepa\\examples\\real_cc0_4k\\Asphalt033_4k\\normal.jpg",
+        "roughness": "D:\\Lepa\\examples\\real_cc0_4k\\Asphalt033_4k\\roughness.jpg"
+      },
+      "folder": "D:\\Lepa\\examples\\real_cc0_4k\\Asphalt033_4k",
+      "grade": "standard",
+      "id": "Asphalt033_4k",
+      "licence": "CC0-1.0",
+      "no_ai": false,
+      "physical_size_m": [
+        2.0,
+        2.0
+      ],
+      "redistribute": true,
+      "resolution": [
+        4096,
+        4096
+      ],
+      "sha256": {
+        "ao.jpg": "997a0d78ab6da4a28ad0b89bac401d4b1230c96a728179e5d13ec3941915f4f3",
+        "base_color.jpg": "4929c9927810c9b5a0bbff49c732747d57f4631eb3b69399a3f1a652126f1e00",
+        "height.jpg": "3a074e0c9421edc404989f8ccba9e6f2dbb0c34f77a83133ea160f1f73cb6745",
+        "normal.jpg": "71151569b00a5c29d7543d44b7376e96772263294cfe381e8d24889075fdae47",
+        "roughness.jpg": "7a9ae3224216c6dc02f87fb7bbc309793797da39acca9b5f8c2704b18b386888"
+      },
+      "source": "ambientcg",
+      "url": "https://ambientcg.com/view?id=Asphalt033"
+    },
+    "Bark016": {
+      "acquisition_date": "2026-11-27",
+      "ai_usage": "none",
+      "files": {
+        "ao": "D:\\Lepa\\examples\\real_cc0_calib\\Bark016\\ao.jpg",
+        "base_color": "D:\\Lepa\\examples\\real_cc0_calib\\Bark016\\base_color.jpg",
+        "height": "D:\\Lepa\\examples\\real_cc0_calib\\Bark016\\height.jpg",
+        "normal": "D:\\Lepa\\examples\\real_cc0_calib\\Bark016\\normal.jpg",
+        "roughness": "D:\\Lepa\\examples\\real_cc0_calib\\Bark016\\roughness.jpg"
+      },
+      "folder": "D:\\Lepa\\examples\\real_cc0_calib\\Bark016",
+      "grade": "standard",
+      "id": "Bark016",
+      "licence": "CC0-1.0",
+      "no_ai": false,
+      "physical_size_m": [
+        2.0,
+        2.0
+      ],
+      "redistribute": true,
+      "resolution": [
+        1024,
+        1024
+      ],
+      "sha256": {
+        "ao.jpg": "3f5c1f63e47d9b3acebd20975890cced6353d9ade461f4d216245b1984a8f684",
+        "base_color.jpg": "e15521cfb5132ca123cdba0229d18d27f5b797d252b2e3567efb877bbed3d6a1",
+        "height.jpg": "da98a5fa3ff319dc7aa6aad0403933e3297df88577ec8fd6adc281ffef36d581",
+        "normal.jpg": "660137ce83afbdd084be3a718e8d2b9364a2ed33d7088978b60439122275ae62",
+        "roughness.jpg": "44daf134b1f244f66bec8b5d401db43e06c6629adcb078ef3f7dffeb0ed28188"
+      },
+      "source": "ambientcg",
+      "url": "https://ambientcg.com/view?id=Bark016"
+    },
+    "Bricks105": {
+      "acquisition_date": "2026-11-27",
+      "ai_usage": "none",
+      "files": {
+        "ao": "D:\\Lepa\\examples\\real_cc0_calib\\Bricks105\\ao.jpg",
+        "base_color": "D:\\Lepa\\examples\\real_cc0_calib\\Bricks105\\base_color.jpg",
+        "height": "D:\\Lepa\\examples\\real_cc0_calib\\Bricks105\\height.jpg",
+        "normal": "D:\\Lepa\\examples\\real_cc0_calib\\Bricks105\\normal.jpg",
+        "roughness": "D:\\Lepa\\examples\\real_cc0_calib\\Bricks105\\roughness.jpg"
+      },
+      "folder": "D:\\Lepa\\examples\\real_cc0_calib\\Bricks105",
+      "grade": "standard",
+      "id": "Bricks105",
+      "licence": "CC0-1.0",
+      "no_ai": false,
+      "physical_size_m": [
+        2.0,
+        2.0
+      ],
+      "redistribute": true,
+      "resolution": [
+        1024,
+        512
+      ],
+      "sha256": {
+        "ao.jpg": "981b41ca74a7f05ff6626713c665612a52c87191f0bf8c747fbe8f97a02d67b4",
+        "base_color.jpg": "643bbc3f2eb6de3e5a8ad762553369662aa30e448126057874dbd4342cddbe3e",
+        "height.jpg": "bb45588e3dba3f545d156ce2e019b55f63a0ba7027d41cd0d1db6223684f9eed",
+        "normal.jpg": "c3a9687ea0501fb566b661e2684e29f5bf59daebaab0271d161d1a5b8d170e9f",
+        "roughness.jpg": "96fd742c822c40b95c67c51608727121f7dfb0772843118fe7ebff7fb9bcd19e"
+      },
+      "source": "ambientcg",
+      "url": "https://ambientcg.com/view?id=Bricks105"
+    },
+    "Bricks106A": {
+      "acquisition_date": "2026-11-27",
+      "ai_usage": "none",
+      "files": {
+        "ao": "D:\\Lepa\\examples\\real_cc0_calib\\Bricks106A\\ao.jpg",
+        "base_color": "D:\\Lepa\\examples\\real_cc0_calib\\Bricks106A\\base_color.jpg",
+        "height": "D:\\Lepa\\examples\\real_cc0_calib\\Bricks106A\\height.jpg",
+        "normal": "D:\\Lepa\\examples\\real_cc0_calib\\Bricks106A\\normal.jpg",
+        "roughness": "D:\\Lepa\\examples\\real_cc0_calib\\Bricks106A\\roughness.jpg"
+      },
+      "folder": "D:\\Lepa\\examples\\real_cc0_calib\\Bricks106A",
+      "grade": "standard",
+      "id": "Bricks106A",
+      "licence": "CC0-1.0",
+      "no_ai": false,
+      "physical_size_m": [
+        2.0,
+        2.0
+      ],
+      "redistribute": true,
+      "resolution": [
+        1024,
+        1024
+      ],
+      "sha256": {
+        "ao.jpg": "3ea1b8a5417e979026d99accff9794f3b0a99c8da6ed7035ead5bde798d362f1",
+        "base_color.jpg": "d82895f673720d5a81bd8d52b7276655e8828e080c5fd4df483b0667aab26312",
+        "height.jpg": "b666e2041f4863e56fceb671b0e479ed6c3afb1707a2f387fee3d0f1d98e38de",
+        "normal.jpg": "4dc9f8e1722bef203effe8981e22df9c6d0ab2ed655125a6893067c2f06625fa",
+        "roughness.jpg": "fb30c5013471af5bc454ce173ad83c7016f023669ec2b19aa66644b74be5d957"
+      },
+      "source": "ambientcg",
+      "url": "https://ambientcg.com/view?id=Bricks106A"
+    },
+    "Bricks113A": {
+      "acquisition_date": "2026-11-27",
+      "ai_usage": "none",
+      "files": {
+        "ao": "D:\\Lepa\\examples\\real_cc0_calib\\Bricks113A\\ao.jpg",
+        "base_color": "D:\\Lepa\\examples\\real_cc0_calib\\Bricks113A\\base_color.jpg",
+        "height": "D:\\Lepa\\examples\\real_cc0_calib\\Bricks113A\\height.jpg",
+        "normal": "D:\\Lepa\\examples\\real_cc0_calib\\Bricks113A\\normal.jpg",
+        "roughness": "D:\\Lepa\\examples\\real_cc0_calib\\Bricks113A\\roughness.jpg"
+      },
+      "folder": "D:\\Lepa\\examples\\real_cc0_calib\\Bricks113A",
+      "grade": "standard",
+      "id": "Bricks113A",
+      "licence": "CC0-1.0",
+      "no_ai": false,
+      "physical_size_m": [
+        2.0,
+        2.0
+      ],
+      "redistribute": true,
+      "resolution": [
+        1024,
+        1024
+      ],
+      "sha256": {
+        "ao.jpg": "122aa0dfc8c214901135d91066e9bba7a61c8f270a9f4a8fec199f97e9a8d387",
+        "base_color.jpg": "3dc1e3fad693c5b3b052da99ecd642bcde988ff9bba24a78987905c0e0785ab7",
+        "height.jpg": "a6e5440b39b9bc8d923d83e8d08f61abc15bbf8822fa58ac3df366cf4d233514",
+        "normal.jpg": "362150e48d1000d2fd749717a75667cb6a3eed6df12dbfa39222b31121cabbe8",
+        "roughness.jpg": "fbae455fe87c581e04e9f6107638ad6707f4ee8c0b84bd920c034aaca07622bf"
+      },
+      "source": "ambientcg",
+      "url": "https://ambientcg.com/view?id=Bricks113A"
+    },
+    "Concrete049": {
+      "acquisition_date": "2026-11-27",
+      "ai_usage": "none",
+      "files": {
+        "ao": "D:\\Lepa\\examples\\real_cc0_calib\\Concrete049\\ao.jpg",
+        "base_color": "D:\\Lepa\\examples\\real_cc0_calib\\Concrete049\\base_color.jpg",
+        "height": "D:\\Lepa\\examples\\real_cc0_calib\\Concrete049\\height.jpg",
+        "normal": "D:\\Lepa\\examples\\real_cc0_calib\\Concrete049\\normal.jpg",
+        "roughness": "D:\\Lepa\\examples\\real_cc0_calib\\Concrete049\\roughness.jpg"
+      },
+      "folder": "D:\\Lepa\\examples\\real_cc0_calib\\Concrete049",
+      "grade": "standard",
+      "id": "Concrete049",
+      "licence": "CC0-1.0",
+      "no_ai": false,
+      "physical_size_m": [
+        2.0,
+        2.0
+      ],
+      "redistribute": true,
+      "resolution": [
+        1024,
+        1024
+      ],
+      "sha256": {
+        "ao.jpg": "60527dff22e6ab90086d75189614cfd8517910c2fbea24d954508fc7178b24fe",
+        "base_color.jpg": "23a477f55b07c12be10eac862a84b7287ad74133f3c3dc640e8e604dc9fde797",
+        "height.jpg": "c6f164022642aeb0466caa137702d8fa0ecffb3e76de0365f5d9b2d3ff813953",
+        "normal.jpg": "976b5475b8e25ff46095ad33206769f9329bdb91ba34e64e8308314c9d4a2e90",
+        "roughness.jpg": "3f1cf265727b768dab07f74089b58e4c639b6ce1d9c9b0dd60cb5eb403fef45e"
+      },
+      "source": "ambientcg",
+      "url": "https://ambientcg.com/view?id=Concrete049"
+    },
+    "Ground111": {
+      "acquisition_date": "2026-11-27",
+      "ai_usage": "none",
+      "files": {
+        "ao": "D:\\Lepa\\examples\\real_cc0_calib\\Ground111\\ao.jpg",
+        "base_color": "D:\\Lepa\\examples\\real_cc0_calib\\Ground111\\base_color.jpg",
+        "height": "D:\\Lepa\\examples\\real_cc0_calib\\Ground111\\height.jpg",
+        "normal": "D:\\Lepa\\examples\\real_cc0_calib\\Ground111\\normal.jpg",
+        "roughness": "D:\\Lepa\\examples\\real_cc0_calib\\Ground111\\roughness.jpg"
+      },
+      "folder": "D:\\Lepa\\examples\\real_cc0_calib\\Ground111",
+      "grade": "standard",
+      "id": "Ground111",
+      "licence": "CC0-1.0",
+      "no_ai": false,
+      "physical_size_m": [
+        2.0,
+        2.0
+      ],
+      "redistribute": true,
+      "resolution": [
+        1024,
+        1024
+      ],
+      "sha256": {
+        "ao.jpg": "cacdd8fb09c591c19d8bf75f1ca95f704809724a8e59f4a339dba86ce387e777",
+        "base_color.jpg": "faef55429157457dd168266204c5901d4b4fc366c217646dd59c25dd68470447",
+        "height.jpg": "e0bb172aaba2b1a4d4bab1cf35d4cf2e44f4ebf76005baa9dcedef9bbd0f4e4d",
+        "normal.jpg": "778141b731c66372aab548c3f3b0f7a525ac780340f78f166f7aff4ed3445350",
+        "roughness.jpg": "c1d95847a0eb8c761a2848e1c5089dac8569d21c8d2a886140316085c3b7f0d7"
+      },
+      "source": "ambientcg",
+      "url": "https://ambientcg.com/view?id=Ground111"
+    },
+    "PavingStones152": {
+      "acquisition_date": "2026-11-27",
+      "ai_usage": "none",
+      "files": {
+        "ao": "D:\\Lepa\\examples\\real_cc0_calib\\PavingStones152\\ao.jpg",
+        "base_color": "D:\\Lepa\\examples\\real_cc0_calib\\PavingStones152\\base_color.jpg",
+        "height": "D:\\Lepa\\examples\\real_cc0_calib\\PavingStones152\\height.jpg",
+        "normal": "D:\\Lepa\\examples\\real_cc0_calib\\PavingStones152\\normal.jpg",
+        "roughness": "D:\\Lepa\\examples\\real_cc0_calib\\PavingStones152\\roughness.jpg"
+      },
+      "folder": "D:\\Lepa\\examples\\real_cc0_calib\\PavingStones152",
+      "grade": "standard",
+      "id": "PavingStones152",
+      "licence": "CC0-1.0",
+      "no_ai": false,
+      "physical_size_m": [
+        2.0,
+        2.0
+      ],
+      "redistribute": true,
+      "resolution": [
+        1024,
+        1024
+      ],
+      "sha256": {
+        "ao.jpg": "c62dc1709bd0700aeb0435e22f8ae160dcd98bf603ac49d517575586bab9b4ce",
+        "base_color.jpg": "8caf4d2ad00c1f076ce5a7d010e973f92eaaeca5583af282cfa579e87d109566",
+        "height.jpg": "45db20f455ab680df53c9076fda3d38b95e2f8168ccc8f5ac60a0f4918700715",
+        "normal.jpg": "c44b111f1a47d273f826aa7fea2c5ecf7625d25b8ad294060185d073fa742bcf",
+        "roughness.jpg": "429fa0773fae27c0df258483e4f0cb3995b7ea53b4c4b24bdad58c6533381129"
+      },
+      "source": "ambientcg",
+      "url": "https://ambientcg.com/view?id=PavingStones152"
+    },
+    "PavingStones153": {
+      "acquisition_date": "2026-11-27",
+      "ai_usage": "none",
+      "files": {
+        "ao": "D:\\Lepa\\examples\\real_cc0_calib\\PavingStones153\\ao.jpg",
+        "base_color": "D:\\Lepa\\examples\\real_cc0_calib\\PavingStones153\\base_color.jpg",
+        "height": "D:\\Lepa\\examples\\real_cc0_calib\\PavingStones153\\height.jpg",
+        "normal": "D:\\Lepa\\examples\\real_cc0_calib\\PavingStones153\\normal.jpg",
+        "roughness": "D:\\Lepa\\examples\\real_cc0_calib\\PavingStones153\\roughness.jpg"
+      },
+      "folder": "D:\\Lepa\\examples\\real_cc0_calib\\PavingStones153",
+      "grade": "standard",
+      "id": "PavingStones153",
+      "licence": "CC0-1.0",
+      "no_ai": false,
+      "physical_size_m": [
+        2.0,
+        2.0
+      ],
+      "redistribute": true,
+      "resolution": [
+        1024,
+        512
+      ],
+      "sha256": {
+        "ao.jpg": "4544b83d314fa114d9c89c087b4db6036a451fec53cbe32b98c3003d77132b2c",
+        "base_color.jpg": "8493eafce9e0185be6779fc11f6e00ec0060cd569680f4f1d1a34056f29527db",
+        "height.jpg": "9e72f8004781672291ac6b45e3982bc297670dcee541f3df27dc435754f91308",
+        "normal.jpg": "46f8d896f909ceca0f82807c147c7a5441b08de666b7cfad1de9a5824eee6f76",
+        "roughness.jpg": "745fbf8ce868861ac2f2222b12163d566a098ee962a98f0eb22bdcffd5b83aea"
+      },
+      "source": "ambientcg",
+      "url": "https://ambientcg.com/view?id=PavingStones153"
+    },
+    "Planks040": {
+      "acquisition_date": "2026-11-27",
+      "ai_usage": "none",
+      "files": {
+        "ao": "D:\\Lepa\\examples\\real_cc0_calib\\Planks040\\ao.jpg",
+        "base_color": "D:\\Lepa\\examples\\real_cc0_calib\\Planks040\\base_color.jpg",
+        "height": "D:\\Lepa\\examples\\real_cc0_calib\\Planks040\\height.jpg",
+        "metalness": "D:\\Lepa\\examples\\real_cc0_calib\\Planks040\\metalness.jpg",
+        "normal": "D:\\Lepa\\examples\\real_cc0_calib\\Planks040\\normal.jpg",
+        "roughness": "D:\\Lepa\\examples\\real_cc0_calib\\Planks040\\roughness.jpg"
+      },
+      "folder": "D:\\Lepa\\examples\\real_cc0_calib\\Planks040",
+      "grade": "standard",
+      "id": "Planks040",
+      "licence": "CC0-1.0",
+      "no_ai": false,
+      "physical_size_m": [
+        2.0,
+        2.0
+      ],
+      "redistribute": true,
+      "resolution": [
+        1024,
+        1024
+      ],
+      "sha256": {
+        "ao.jpg": "09551580e0e9354fcb2cc0e9521081c61c41d94a2c090c295bfdac7499ecb804",
+        "base_color.jpg": "cc104143de2223bb647ef80011ba1ef4d818624c85279794887d3e0aa3e898e5",
+        "height.jpg": "42dafb954176cc4f8a5f66989378abdcc5e502e32d4088666a6e7ea05ae126ca",
+        "metalness.jpg": "09544437ea412bed522314f04ed9bcf0023558e675641767ba1e9609ef07b1db",
+        "normal.jpg": "b771c9c7eca2e48504a9f642bcc7dbbcf3097f4fefdb56df2df60fea35806667",
+        "roughness.jpg": "8895c66670382675fd59e302db0a54795ac87ce050cd3905d5b2c5bcad9fbf34"
+      },
+      "source": "ambientcg",
+      "url": "https://ambientcg.com/view?id=Planks040"
+    },
+    "asphalt_02": {
+      "acquisition_date": "2026-11-27",
+      "ai_usage": "none",
+      "files": {
+        "ao": "D:\\Lepa\\examples\\real_cc0_calib\\asphalt_02\\ao.png",
+        "base_color": "D:\\Lepa\\examples\\real_cc0_calib\\asphalt_02\\base_color.png",
+        "height": "D:\\Lepa\\examples\\real_cc0_calib\\asphalt_02\\height.png",
+        "normal": "D:\\Lepa\\examples\\real_cc0_calib\\asphalt_02\\normal.png",
+        "roughness": "D:\\Lepa\\examples\\real_cc0_calib\\asphalt_02\\roughness.png"
+      },
+      "folder": "D:\\Lepa\\examples\\real_cc0_calib\\asphalt_02",
+      "grade": "standard",
+      "id": "asphalt_02",
+      "licence": "CC0-1.0",
+      "no_ai": false,
+      "physical_size_m": [
+        3.0,
+        3.0
+      ],
+      "redistribute": true,
+      "resolution": [
+        1024,
+        1024
+      ],
+      "sha256": {
+        "ao.png": "baef7dbfc709700f4caeb8ec96282f56996deaaf066abe6e978758f2e14c2373",
+        "base_color.png": "68f85c76965ea664d500839c7ffe28fc7f2ddd297db32323dd63976589316bd3",
+        "height.png": "67138261342f563de924a0c2337300de283bff469d321d21e6fcbeae1bd8cb07",
+        "normal.png": "b2069741070f0107c81d001eabfffd6d6644f249cd4ffdf52852e4b5e746a959",
+        "roughness.png": "aa820bd79355a4b5a94e14915f275584080a071c45a218a13ca61c2840158300"
+      },
+      "source": "polyhaven",
+      "url": "https://polyhaven.com/a/asphalt_02"
+    },
+    "asphalt_02_4k": {
+      "acquisition_date": "2026-11-27",
+      "ai_usage": "none",
+      "files": {
+        "ao": "D:\\Lepa\\examples\\real_cc0_4k\\asphalt_02_4k\\ao.jpg",
+        "base_color": "D:\\Lepa\\examples\\real_cc0_4k\\asphalt_02_4k\\base_color.jpg",
+        "height": "D:\\Lepa\\examples\\real_cc0_4k\\asphalt_02_4k\\height.jpg",
+        "normal": "D:\\Lepa\\examples\\real_cc0_4k\\asphalt_02_4k\\normal.jpg",
+        "roughness": "D:\\Lepa\\examples\\real_cc0_4k\\asphalt_02_4k\\roughness.jpg"
+      },
+      "folder": "D:\\Lepa\\examples\\real_cc0_4k\\asphalt_02_4k",
+      "grade": "standard",
+      "id": "asphalt_02_4k",
+      "licence": "CC0-1.0",
+      "no_ai": false,
+      "physical_size_m": [
+        3.0,
+        3.0
+      ],
+      "redistribute": true,
+      "resolution": [
+        4096,
+        4096
+      ],
+      "sha256": {
+        "ao.jpg": "aed3afe9e5fb7c7689cb262fd13a7d6e19352cd903b6bdd3699ca04fea6cccae",
+        "base_color.jpg": "d1601354507b6c4a46aa741b9134f9f23f738596a2bdcd20792e50ca554018e0",
+        "height.jpg": "c280f88b9c56bd6e96ba7c4070d0719bc656e9fba0ecc6618e6924853d0c85b9",
+        "normal.jpg": "7b62b8f4eb9b365e403a06152e4fadaabf51b584b0a3bf9dbae28632edee5791",
+        "roughness.jpg": "62e0461c25fe1cb411abf8ef3afaf080e16bf96ef7fd2acd180e9867ce95aabd"
+      },
+      "source": "polyhaven",
+      "url": "https://polyhaven.com/a/asphalt_02"
+    },
+    "bark_willow": {
+      "acquisition_date": "2026-11-27",
+      "ai_usage": "none",
+      "files": {
+        "ao": "D:\\Lepa\\examples\\real_cc0_calib\\bark_willow\\ao.jpg",
+        "base_color": "D:\\Lepa\\examples\\real_cc0_calib\\bark_willow\\base_color.png",
+        "height": "D:\\Lepa\\examples\\real_cc0_calib\\bark_willow\\height.jpg",
+        "normal": "D:\\Lepa\\examples\\real_cc0_calib\\bark_willow\\normal.png",
+        "roughness": "D:\\Lepa\\examples\\real_cc0_calib\\bark_willow\\roughness.jpg"
+      },
+      "folder": "D:\\Lepa\\examples\\real_cc0_calib\\bark_willow",
+      "grade": "standard",
+      "id": "bark_willow",
+      "licence": "CC0-1.0",
+      "no_ai": false,
+      "physical_size_m": [
+        1.0,
+        1.0
+      ],
+      "redistribute": true,
+      "resolution": [
+        1024,
+        1024
+      ],
+      "sha256": {
+        "ao.jpg": "d215325fb218b016f4948aae49ff7f2af5d82e4dde5a9e2520d2e361273957d1",
+        "base_color.png": "002a5c88826d34c96f32a5a8f72c372fb172cc1129bd7fa2b70c0e087cb2e4b7",
+        "height.jpg": "27308e5e5f9559b1fd08d29427addf5bd3373139bcb241ce7116001014d60c01",
+        "normal.png": "cfcba7785407ba0b3fa3cba115ad3dbc8c1c5f62ee0d4b0c63dbc0e550109fc1",
+        "roughness.jpg": "4de7f44cbd2c787555a8504ca35fe2f036a33e4d180d0ee9b17d3c20380ac965"
+      },
+      "source": "polyhaven",
+      "url": "https://polyhaven.com/a/bark_willow"
+    },
+    "blue_plaster_weathered": {
+      "acquisition_date": "2026-11-27",
+      "ai_usage": "none",
+      "files": {
+        "ao": "D:\\Lepa\\examples\\real_cc0_calib\\blue_plaster_weathered\\ao.png",
+        "base_color": "D:\\Lepa\\examples\\real_cc0_calib\\blue_plaster_weathered\\base_color.png",
+        "height": "D:\\Lepa\\examples\\real_cc0_calib\\blue_plaster_weathered\\height.png",
+        "normal": "D:\\Lepa\\examples\\real_cc0_calib\\blue_plaster_weathered\\normal.png",
+        "roughness": "D:\\Lepa\\examples\\real_cc0_calib\\blue_plaster_weathered\\roughness.png"
+      },
+      "folder": "D:\\Lepa\\examples\\real_cc0_calib\\blue_plaster_weathered",
+      "grade": "standard",
+      "id": "blue_plaster_weathered",
+      "licence": "CC0-1.0",
+      "no_ai": false,
+      "physical_size_m": [
+        2.0,
+        2.0
+      ],
+      "redistribute": true,
+      "resolution": [
+        1024,
+        1024
+      ],
+      "sha256": {
+        "ao.png": "9105733d580948a57b3a0addda11ae25908063c7c1be5966a2e4550a11b02bd4",
+        "base_color.png": "bf1d16395d4f7e0e7921abca71d1cefaf54cc8468719ead742e728248a6cdad8",
+        "height.png": "4fd3a2a8c405bfc8ae23241d00264ed482aa4f40a2387bbe06a71d27921405d7",
+        "normal.png": "13b0673bd0916968911b2e554d352b624743212ae2dc5bfec34a13f5c4165cae",
+        "roughness.png": "9a3e1eb3c331fee556a42621d631af6289b065a5f946a4716d6deb3471f2c5bd"
+      },
+      "source": "polyhaven",
+      "url": "https://polyhaven.com/a/blue_plaster_weathered"
+    },
+    "cobblestone_floor_04": {
+      "acquisition_date": "2026-11-27",
+      "ai_usage": "none",
+      "files": {
+        "ao": "D:\\Lepa\\examples\\real_cc0_calib\\cobblestone_floor_04\\ao.png",
+        "base_color": "D:\\Lepa\\examples\\real_cc0_calib\\cobblestone_floor_04\\base_color.png",
+        "height": "D:\\Lepa\\examples\\real_cc0_calib\\cobblestone_floor_04\\height.png",
+        "normal": "D:\\Lepa\\examples\\real_cc0_calib\\cobblestone_floor_04\\normal.png",
+        "roughness": "D:\\Lepa\\examples\\real_cc0_calib\\cobblestone_floor_04\\roughness.png"
+      },
+      "folder": "D:\\Lepa\\examples\\real_cc0_calib\\cobblestone_floor_04",
+      "grade": "standard",
+      "id": "cobblestone_floor_04",
+      "licence": "CC0-1.0",
+      "no_ai": false,
+      "physical_size_m": [
+        1.5,
+        1.5
+      ],
+      "redistribute": true,
+      "resolution": [
+        1024,
+        1024
+      ],
+      "sha256": {
+        "ao.png": "861ea7ba54d6c7d0d9d970be39ced408e1ab09087245769797e834121c67bafb",
+        "base_color.png": "533709f87f30500e04c321d596e53d313c87dac4b6262b63678b937039693975",
+        "height.png": "98321d77ebae71be9e897b01653e2b570cbca121e0515c06c1ca4b424a3441d8",
+        "normal.png": "f7f3d803a4f132bd8a813b78a93df9696a51be9073d2dbc1a47600edb2b90fdf",
+        "roughness.png": "f6ea17e1929c6e3b2675653460e7a79af31af9dc93c954529244e26d8320cfc4"
+      },
+      "source": "polyhaven",
+      "url": "https://polyhaven.com/a/cobblestone_floor_04"
+    },
+    "concrete_wall_008": {
+      "acquisition_date": "2026-11-27",
+      "ai_usage": "none",
+      "files": {
+        "ao": "D:\\Lepa\\examples\\real_cc0_calib\\concrete_wall_008\\ao.png",
+        "base_color": "D:\\Lepa\\examples\\real_cc0_calib\\concrete_wall_008\\base_color.png",
+        "height": "D:\\Lepa\\examples\\real_cc0_calib\\concrete_wall_008\\height.png",
+        "normal": "D:\\Lepa\\examples\\real_cc0_calib\\concrete_wall_008\\normal.png",
+        "roughness": "D:\\Lepa\\examples\\real_cc0_calib\\concrete_wall_008\\roughness.png"
+      },
+      "folder": "D:\\Lepa\\examples\\real_cc0_calib\\concrete_wall_008",
+      "grade": "standard",
+      "id": "concrete_wall_008",
+      "licence": "CC0-1.0",
+      "no_ai": false,
+      "physical_size_m": [
+        2.71,
+        2.71
+      ],
+      "redistribute": true,
+      "resolution": [
+        1024,
+        1024
+      ],
+      "sha256": {
+        "ao.png": "003b9bbdf3f4fff688f0ef12a936b9aa96d921d956efc2964acc318b67186632",
+        "base_color.png": "72686751abff9fd701cf9c419b3f84090e255ee10a865be47a89930ecfd966b3",
+        "height.png": "10352a14ce10c0b01c8be602981c3720961440247b182844515c589c5f820d28",
+        "normal.png": "76b85b25ec9d3c0b79aaad02690b9f2a0fe5613001d5c8063e0c2a56698e0d2f",
+        "roughness.png": "aa4d1d51f856d104b9e3254b0723ced26d368e626cb2fec194f6305e51edd79b"
+      },
+      "source": "polyhaven",
+      "url": "https://polyhaven.com/a/concrete_wall_008"
+    },
+    "corrugated_iron_02": {
+      "acquisition_date": "2026-11-27",
+      "ai_usage": "none",
+      "files": {
+        "ao": "D:\\Lepa\\examples\\real_cc0_calib\\corrugated_iron_02\\ao.jpg",
+        "base_color": "D:\\Lepa\\examples\\real_cc0_calib\\corrugated_iron_02\\base_color.jpg",
+        "height": "D:\\Lepa\\examples\\real_cc0_calib\\corrugated_iron_02\\height.jpg",
+        "metalness": "D:\\Lepa\\examples\\real_cc0_calib\\corrugated_iron_02\\metalness.jpg",
+        "normal": "D:\\Lepa\\examples\\real_cc0_calib\\corrugated_iron_02\\normal.jpg",
+        "roughness": "D:\\Lepa\\examples\\real_cc0_calib\\corrugated_iron_02\\roughness.jpg"
+      },
+      "folder": "D:\\Lepa\\examples\\real_cc0_calib\\corrugated_iron_02",
+      "grade": "standard",
+      "id": "corrugated_iron_02",
+      "licence": "CC0-1.0",
+      "no_ai": false,
+      "physical_size_m": [
+        2.7,
+        2.7
+      ],
+      "redistribute": true,
+      "resolution": [
+        1024,
+        1024
+      ],
+      "sha256": {
+        "ao.jpg": "dfea78180dcf1436eaa9eaa1ddb18bca17bbf8be3155bdf0169e497f17a5345c",
+        "base_color.jpg": "7a7b43099d015c1b08ebb175da5965caeae44b86de65a727b3fffa20a7c69a93",
+        "height.jpg": "06865ab45354d7f41a9763cd803f90ae5207ae7d9e3510c65da3b2cf6271d004",
+        "metalness.jpg": "1fa893891c41df69b2ef1864b0640c9ffa23aa7b33cb98800fd2b97217afd8dc",
+        "normal.jpg": "9743c93668689c36a67e9c4dc8d6a0870fe91202f82dcdaf70ddc330c12f9ecb",
+        "roughness.jpg": "56ec8d8b04bac56b5d85ee2f35256b7b00d8c7a0ef13e6791cdabc5c05ed2f4b"
+      },
+      "source": "polyhaven",
+      "url": "https://polyhaven.com/a/corrugated_iron_02"
+    },
+    "corrugated_iron_02_4k": {
+      "acquisition_date": "2026-11-27",
+      "ai_usage": "none",
+      "files": {
+        "ao": "D:\\Lepa\\examples\\real_cc0_4k\\corrugated_iron_02_4k\\ao.jpg",
+        "base_color": "D:\\Lepa\\examples\\real_cc0_4k\\corrugated_iron_02_4k\\base_color.jpg",
+        "height": "D:\\Lepa\\examples\\real_cc0_4k\\corrugated_iron_02_4k\\height.jpg",
+        "metalness": "D:\\Lepa\\examples\\real_cc0_4k\\corrugated_iron_02_4k\\metalness.jpg",
+        "normal": "D:\\Lepa\\examples\\real_cc0_4k\\corrugated_iron_02_4k\\normal.jpg",
+        "roughness": "D:\\Lepa\\examples\\real_cc0_4k\\corrugated_iron_02_4k\\roughness.jpg"
+      },
+      "folder": "D:\\Lepa\\examples\\real_cc0_4k\\corrugated_iron_02_4k",
+      "grade": "standard",
+      "id": "corrugated_iron_02_4k",
+      "licence": "CC0-1.0",
+      "no_ai": false,
+      "physical_size_m": [
+        2.7,
+        2.7
+      ],
+      "redistribute": true,
+      "resolution": [
+        4096,
+        4096
+      ],
+      "sha256": {
+        "ao.jpg": "b457daf823f274e600c02ef976889b52427f2697434e0c009d7cb1f2f5ae9fc9",
+        "base_color.jpg": "7dc732e732522909eaa8cd94c432dc4e7dd83c1cd12497fdc42636d9d6ddf876",
+        "height.jpg": "ccf6975e0274e3053693ee524a1a2744e463f0dd40c404ab252f815654bd70f7",
+        "metalness.jpg": "3a40a895268174795785aae312786ba0893b30b2c8e381e80f2b793c87824ba0",
+        "normal.jpg": "af9b2bd5dd8fc4fde7a1f32a752782c098ba015d64499e9a3c67a43dc62c1668",
+        "roughness.jpg": "faadd4e22d18c3889b1247e3ac0ac2355c191674d7d94dd3f1d13d6cb9dedc5e"
+      },
+      "source": "polyhaven",
+      "url": "https://polyhaven.com/a/corrugated_iron_02"
+    },
+    "mossy_rock": {
+      "acquisition_date": "2026-11-27",
+      "ai_usage": "none",
+      "files": {
+        "ao": "D:\\Lepa\\examples\\real_cc0_calib\\mossy_rock\\ao.jpg",
+        "base_color": "D:\\Lepa\\examples\\real_cc0_calib\\mossy_rock\\base_color.jpg",
+        "height": "D:\\Lepa\\examples\\real_cc0_calib\\mossy_rock\\height.jpg",
+        "normal": "D:\\Lepa\\examples\\real_cc0_calib\\mossy_rock\\normal.jpg",
+        "roughness": "D:\\Lepa\\examples\\real_cc0_calib\\mossy_rock\\roughness.jpg"
+      },
+      "folder": "D:\\Lepa\\examples\\real_cc0_calib\\mossy_rock",
+      "grade": "standard",
+      "id": "mossy_rock",
+      "licence": "CC0-1.0",
+      "no_ai": false,
+      "physical_size_m": [
+        3.0,
+        3.0
+      ],
+      "redistribute": true,
+      "resolution": [
+        1024,
+        1024
+      ],
+      "sha256": {
+        "ao.jpg": "00856838c04dfc778dd830d6e92d0f77effb8286c32d8068f2cf48a02a31cdaa",
+        "base_color.jpg": "4dbf37f1b0465c9c8914213163923be159716f5b97fb6946437b6c5e143ef540",
+        "height.jpg": "593ed7b5d842d1306e8d6094ac9f509af7616bed69af5ad26a5d46c651230149",
+        "normal.jpg": "232cdd6a9fdfd01bb8bb1f8f604c53dbca79fa0d3d7995edf85c9945757aa8df",
+        "roughness.jpg": "0a18bdeb08444b730170b0477f13940ce6cd4d82d06137df661f96d1e2a6a66e"
+      },
+      "source": "polyhaven",
+      "url": "https://polyhaven.com/a/mossy_rock"
+    },
+    "mossy_rock_4k": {
+      "acquisition_date": "2026-11-27",
+      "ai_usage": "none",
+      "files": {
+        "ao": "D:\\Lepa\\examples\\real_cc0_4k\\mossy_rock_4k\\ao.jpg",
+        "base_color": "D:\\Lepa\\examples\\real_cc0_4k\\mossy_rock_4k\\base_color.jpg",
+        "height": "D:\\Lepa\\examples\\real_cc0_4k\\mossy_rock_4k\\height.jpg",
+        "normal": "D:\\Lepa\\examples\\real_cc0_4k\\mossy_rock_4k\\normal.jpg",
+        "roughness": "D:\\Lepa\\examples\\real_cc0_4k\\mossy_rock_4k\\roughness.jpg"
+      },
+      "folder": "D:\\Lepa\\examples\\real_cc0_4k\\mossy_rock_4k",
+      "grade": "standard",
+      "id": "mossy_rock_4k",
+      "licence": "CC0-1.0",
+      "no_ai": false,
+      "physical_size_m": [
+        3.0,
+        3.0
+      ],
+      "redistribute": true,
+      "resolution": [
+        4096,
+        4096
+      ],
+      "sha256": {
+        "ao.jpg": "09dba6f4e2130896d61eb48632a15b26db4edf6cef3e8b27c80c19adc690fc87",
+        "base_color.jpg": "8539134365192ee4ed0dc9973b8316fa5e78e53be643d3fda8d89e068213085b",
+        "height.jpg": "5793b70e65a84f1b776fb55476c4b148173639b964a3c92fb7a62bd6da52344c",
+        "normal.jpg": "544063eaadaf5ff5f0d723b3f23753cdd1c6a7276752e81e8b90087e10fdb7a1",
+        "roughness.jpg": "d51ecd7773bbaf5cf9fad3594748ddd169d55f4ba6c75eec29494ae47f13a59d"
+      },
+      "source": "polyhaven",
+      "url": "https://polyhaven.com/a/mossy_rock"
+    },
+    "plaster_grey_04_4k": {
+      "acquisition_date": "2026-11-27",
+      "ai_usage": "none",
+      "files": {
+        "ao": "D:\\Lepa\\examples\\real_cc0_4k\\plaster_grey_04_4k\\ao.jpg",
+        "base_color": "D:\\Lepa\\examples\\real_cc0_4k\\plaster_grey_04_4k\\base_color.jpg",
+        "height": "D:\\Lepa\\examples\\real_cc0_4k\\plaster_grey_04_4k\\height.jpg",
+        "normal": "D:\\Lepa\\examples\\real_cc0_4k\\plaster_grey_04_4k\\normal.jpg",
+        "roughness": "D:\\Lepa\\examples\\real_cc0_4k\\plaster_grey_04_4k\\roughness.jpg"
+      },
+      "folder": "D:\\Lepa\\examples\\real_cc0_4k\\plaster_grey_04_4k",
+      "grade": "standard",
+      "id": "plaster_grey_04_4k",
+      "licence": "CC0-1.0",
+      "no_ai": false,
+      "physical_size_m": [
+        1.5,
+        1.5
+      ],
+      "redistribute": true,
+      "resolution": [
+        4096,
+        4096
+      ],
+      "sha256": {
+        "ao.jpg": "f3c995635db6f6bce1b253bc05e3c913ca8c1711dc89fe34a107840617a659ac",
+        "base_color.jpg": "fccab0657e0cf1be8d594e23f9a855e62014ef5b16947283f521547f8472f76f",
+        "height.jpg": "573fbce1809adf70df97b10f40f4f1d7611e5b132affb203a24aca362a73179e",
+        "normal.jpg": "9463431a3b42e305ecf837eab46e1e97bdabafd4da9d70f02bfe034cb19f407a",
+        "roughness.jpg": "4604c93b1cee7f841d9de04db64eb5ff6d7540ae329c47bec0709529fe992697"
+      },
+      "source": "polyhaven",
+      "url": "https://polyhaven.com/a/plaster_grey_04"
+    },
+    "red_brick_03": {
+      "acquisition_date": "2026-11-27",
+      "ai_usage": "none",
+      "files": {
+        "ao": "D:\\Lepa\\examples\\real_cc0_calib\\red_brick_03\\ao.png",
+        "base_color": "D:\\Lepa\\examples\\real_cc0_calib\\red_brick_03\\base_color.png",
+        "height": "D:\\Lepa\\examples\\real_cc0_calib\\red_brick_03\\height.png",
+        "normal": "D:\\Lepa\\examples\\real_cc0_calib\\red_brick_03\\normal.png",
+        "roughness": "D:\\Lepa\\examples\\real_cc0_calib\\red_brick_03\\roughness.png"
+      },
+      "folder": "D:\\Lepa\\examples\\real_cc0_calib\\red_brick_03",
+      "grade": "standard",
+      "id": "red_brick_03",
+      "licence": "CC0-1.0",
+      "no_ai": false,
+      "physical_size_m": [
+        1.0,
+        1.0
+      ],
+      "redistribute": true,
+      "resolution": [
+        1024,
+        1024
+      ],
+      "sha256": {
+        "ao.png": "3562b2e9a195afe175c24497ef29c55ba5bfff9412a9dd41c6e1db27116a4a83",
+        "base_color.png": "f275e0ba505333070e7011da6a4d8cffa7befb629ce8e28ddf38f3f93ca500af",
+        "height.png": "9ff57eea107772f3ac7411dc74d99447c69f510b2753099d0ec9d4545a3e9c2b",
+        "normal.png": "02bb550ab43d2c2bebbfadd35daaed5dc2a30ce6f2065882ba1b2aec4d3488e7",
+        "roughness.png": "71586f986b0024f693f215851dee4f08b6440b6cfa42759c2bf532152ec474a5"
+      },
+      "source": "polyhaven",
+      "url": "https://polyhaven.com/a/red_brick_03"
+    },
+    "rust_coarse_01": {
+      "acquisition_date": "2026-11-27",
+      "ai_usage": "none",
+      "files": {
+        "ao": "D:\\Lepa\\examples\\real_cc0_calib\\rust_coarse_01\\ao.png",
+        "base_color": "D:\\Lepa\\examples\\real_cc0_calib\\rust_coarse_01\\base_color.png",
+        "height": "D:\\Lepa\\examples\\real_cc0_calib\\rust_coarse_01\\height.png",
+        "normal": "D:\\Lepa\\examples\\real_cc0_calib\\rust_coarse_01\\normal.png",
+        "roughness": "D:\\Lepa\\examples\\real_cc0_calib\\rust_coarse_01\\roughness.png"
+      },
+      "folder": "D:\\Lepa\\examples\\real_cc0_calib\\rust_coarse_01",
+      "grade": "standard",
+      "id": "rust_coarse_01",
+      "licence": "CC0-1.0",
+      "no_ai": false,
+      "physical_size_m": [
+        2.2,
+        2.2
+      ],
+      "redistribute": true,
+      "resolution": [
+        1024,
+        1024
+      ],
+      "sha256": {
+        "ao.png": "d1deca20d076be16e5571df3a7bb7ed63e3811cbd246864bde19e9135cb71742",
+        "base_color.png": "dd5009d5f3bb74ba6f85e811fff06860b67632b3b647acb5e41bac129d227d55",
+        "height.png": "752094663b9deebec91645acd1db1b7d0beb38d2df0c914d343b952f09954848",
+        "normal.png": "906965e4ab0d7c0d28e99cc2860a7244bf10731580b63613922a40f126f2b6a0",
+        "roughness.png": "1c77819365db8afc5c53ca0e2d5c84664d94e6881f9269f0e002e9ac21b705cd"
+      },
+      "source": "polyhaven",
+      "url": "https://polyhaven.com/a/rust_coarse_01"
+    },
+    "rust_coarse_01_4k": {
+      "acquisition_date": "2026-11-27",
+      "ai_usage": "none",
+      "files": {
+        "ao": "D:\\Lepa\\examples\\real_cc0_4k\\rust_coarse_01_4k\\ao.jpg",
+        "base_color": "D:\\Lepa\\examples\\real_cc0_4k\\rust_coarse_01_4k\\base_color.jpg",
+        "height": "D:\\Lepa\\examples\\real_cc0_4k\\rust_coarse_01_4k\\height.jpg",
+        "normal": "D:\\Lepa\\examples\\real_cc0_4k\\rust_coarse_01_4k\\normal.jpg",
+        "roughness": "D:\\Lepa\\examples\\real_cc0_4k\\rust_coarse_01_4k\\roughness.jpg"
+      },
+      "folder": "D:\\Lepa\\examples\\real_cc0_4k\\rust_coarse_01_4k",
+      "grade": "standard",
+      "id": "rust_coarse_01_4k",
+      "licence": "CC0-1.0",
+      "no_ai": false,
+      "physical_size_m": [
+        2.2,
+        2.2
+      ],
+      "redistribute": true,
+      "resolution": [
+        4096,
+        4096
+      ],
+      "sha256": {
+        "ao.jpg": "4354711b53c8b8f529acc2f33e56982ec28514294e0ae97f846b06064ab38dc1",
+        "base_color.jpg": "ef20bdab32d55c32a9f6e60b28c4b20b84cb7af928b20b5e60a72e5ebed117fd",
+        "height.jpg": "3e81c560026149f0bc96f422edc7cac6aef5399d18c9fb1ff23d972eb1806147",
+        "normal.jpg": "9349ed45f4a1398eeb199e5ddcf7542e33298579a3b3e555201bbe1e53743f0f",
+        "roughness.jpg": "641f4f5950767502ee3ea8f9c0a0591e0025b63b69f2f49b58a0368f4f9f7435"
+      },
+      "source": "polyhaven",
+      "url": "https://polyhaven.com/a/rust_coarse_01"
+    },
+    "wood_planks_grey": {
+      "acquisition_date": "2026-11-27",
+      "ai_usage": "none",
+      "files": {
+        "ao": "D:\\Lepa\\examples\\real_cc0_calib\\wood_planks_grey\\ao.png",
+        "base_color": "D:\\Lepa\\examples\\real_cc0_calib\\wood_planks_grey\\base_color.png",
+        "height": "D:\\Lepa\\examples\\real_cc0_calib\\wood_planks_grey\\height.png",
+        "normal": "D:\\Lepa\\examples\\real_cc0_calib\\wood_planks_grey\\normal.png",
+        "roughness": "D:\\Lepa\\examples\\real_cc0_calib\\wood_planks_grey\\roughness.png"
+      },
+      "folder": "D:\\Lepa\\examples\\real_cc0_calib\\wood_planks_grey",
+      "grade": "standard",
+      "id": "wood_planks_grey",
+      "licence": "CC0-1.0",
+      "no_ai": false,
+      "physical_size_m": [
+        1.5,
+        1.5
+      ],
+      "redistribute": true,
+      "resolution": [
+        1024,
+        1024
+      ],
+      "sha256": {
+        "ao.png": "fa5198238930aacb7a081fde36372fab1c3895f806046165da1566c4fbdb27cf",
+        "base_color.png": "3e6aeb842edd813759fdc96a6ffe6b695c888280f42501de589442311749ac5d",
+        "height.png": "4643cb263376172a56fd5e569c17b96403ee4d6ffa82fc20abec9cea9553bf54",
+        "normal.png": "a9f2ad602eca2d59e84f203b1087e819e62ae517532bb25f7eb02a13c826e08b",
+        "roughness.png": "f6d4d20bd344335b9f114d2f6873dffe8b62e774d268dd6fe43750caa045643e"
+      },
+      "source": "polyhaven",
+      "url": "https://polyhaven.com/a/wood_planks_grey"
+    }
+  },
+  "schema_version": "1.0.0"
+}

@@ -45,9 +45,10 @@ def _create_cc0_asset(root: Path, asset_id: str, rgb_lin: tuple[float, float, fl
 
     meta = {
         "id": asset_id,
-        "url": f"https://polyhaven.com/a/{asset_id}",
-        "licence": "CC0-1.0",
+        "licence": "owned",
         "ai_usage": "none",
+        "generator": "tests.test_compiler._create_cc0_asset",
+        "seed": 17,
         "acquisition_date": "2026-11-27",
         "physical_size_m": [1.0, 1.0],
     }
@@ -59,8 +60,8 @@ def test_compile_material_produces_all_maps_and_is_byte_identical(tmp_path: Path
     ledger_path = tmp_path / "ledger.json"
     a1 = _create_cc0_asset(tmp_path / "assets", "base_stone", (0.4, 0.35, 0.3), 0.65)
     a2 = _create_cc0_asset(tmp_path / "assets", "top_moss", (0.15, 0.35, 0.12), 0.80)
-    assert ingest_asset(a1, "polyhaven", ledger_path)["ok"]
-    assert ingest_asset(a2, "polyhaven", ledger_path)["ok"]
+    assert ingest_asset(a1, "synthetic", ledger_path)["ok"]
+    assert ingest_asset(a2, "synthetic", ledger_path)["ok"]
 
     spec = {
         "schema_version": SCHEMA_VERSION,
@@ -124,7 +125,7 @@ def test_compile_material_produces_all_maps_and_is_byte_identical(tmp_path: Path
 def test_compile_missing_asset_returns_diagnostic_and_no_output(tmp_path: Path):
     ledger_path = tmp_path / "ledger.json"
     a1 = _create_cc0_asset(tmp_path / "assets", "present_stone", (0.4, 0.4, 0.4), 0.5)
-    ingest_asset(a1, "polyhaven", ledger_path)
+    ingest_asset(a1, "synthetic", ledger_path)
 
     spec = {
         "schema_version": SCHEMA_VERSION,
@@ -147,7 +148,7 @@ def test_cli_returns_json_envelope(tmp_path: Path):
     a1 = _create_cc0_asset(tmp_path / "assets", "cli_stone", (0.4, 0.38, 0.35), 0.6)
     ledger_path = tmp_path / "ledger.json"
     proc = subprocess.run(
-        [sys.executable, "-m", "lepa.cli", "ingest", str(a1), "--source", "polyhaven", "--ledger", str(ledger_path)],
+        [sys.executable, "-m", "lepa.cli", "ingest", str(a1), "--source", "synthetic", "--ledger", str(ledger_path)],
         capture_output=True,
         text=True,
         check=False,

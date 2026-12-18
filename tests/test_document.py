@@ -39,17 +39,7 @@ def _sample_spec() -> dict:
         "sources": {
             "plaster_base": {
                 "id": "plaster_base",
-                "source": "polyhaven",
-                "url": "https://polyhaven.com/a/plaster_01",
-                "licence": "CC0-1.0",
-                "ai_usage": "none",
-                "acquisition_date": "2026-11-27",
                 "sha256": {"albedo.png": "a" * 64},
-                "resolution": [1024, 1024],
-                "physical_size_m": [1.0, 1.0],
-                "redistribute": True,
-                "no_ai": False,
-                "grade": "standard",
             }
         },
         "last_judge_report": None,
@@ -80,6 +70,16 @@ def test_unknown_nested_layer_key_rejected(tmp_path: Path):
     res = save_material_document(spec, out_dir, maps={})
     assert res["ok"] is False
     assert any(d["code"] == "UNKNOWN_KEY" and "layers[0].extra_flag" in d["path"] for d in res["diagnostics"])
+    assert not out_dir.exists()
+
+
+def test_unknown_source_key_rejected(tmp_path: Path):
+    spec = _sample_spec()
+    spec["sources"]["plaster_base"]["licence"] = "CC0-1.0"
+    out_dir = tmp_path / "out_source_extra"
+    res = save_material_document(spec, out_dir, maps={})
+    assert res["ok"] is False
+    assert any(d["code"] == "UNKNOWN_KEY" and "sources.plaster_base.licence" in d["path"] for d in res["diagnostics"])
     assert not out_dir.exists()
 
 

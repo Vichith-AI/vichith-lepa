@@ -5,6 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
+from lepa.compiler import compile_material
 from lepa.document import SCHEMA_VERSION, save_material_document
 from lepa.io_utils import linear_to_srgb, write_png_deterministic
 from lepa.judge import judge_material
@@ -15,7 +16,7 @@ def _build_clean_material_dir(
     tmp_path: Path,
     name: str = "clean_mat",
     source_overrides: dict | None = None,
-    ingest_source: str = "polyhaven",
+    ingest_source: str = "synthetic",
     omit_from_ledger: bool = False,
 ) -> tuple[Path, Path]:
     asset_dir = tmp_path / "src_asset"
@@ -57,11 +58,16 @@ def _build_clean_material_dir(
 
     write_png_deterministic(asset_dir / "base_color.png", linear_to_srgb(albedo_lin))
     write_png_deterministic(asset_dir / "roughness.png", rough)
+    write_png_deterministic(asset_dir / "metalness.png", metal)
+    write_png_deterministic(asset_dir / "height.png", height)
+    write_png_deterministic(asset_dir / "ao.png", ao)
+    write_png_deterministic(asset_dir / "normal.png", normal)
     meta = {
         "id": "clean_src",
-        "url": "https://polyhaven.com/a/clean_src",
-        "licence": "CC0-1.0",
+        "licence": "owned",
         "ai_usage": "none",
+        "generator": "tests.test_judge._build_clean_material_dir",
+        "seed": 1234,
         "acquisition_date": "2026-11-27",
         "physical_size_m": [1.0, 1.0],
     }
@@ -72,12 +78,11 @@ def _build_clean_material_dir(
     ledger_path = tmp_path / "ledger.json"
     if not omit_from_ledger:
         ing = ingest_asset(asset_dir, source=ingest_source, ledger_path=ledger_path)
-        assert ing["ok"] is True
+        assert ing["ok"] is True, ing["diagnostics"]
         src_record = ing["data"]["asset"]
-        # Strip internal keys not in lepa.json schema
-        src_doc = {k: v for k, v in src_record.items() if k != "folder"}
+        src_doc = {"id": src_record["id"], "sha256": src_record["sha256"]}
     else:
-        src_doc = {k: v for k, v in meta.items()}
+        src_doc = {"id": "clean_src", "sha256": {"base_color.png": "0" * 64}}
 
     mat_dir = tmp_path / name
     spec = {
@@ -98,7 +103,11 @@ def _build_clean_material_dir(
         "ao": ao,
         "normal": normal,
     }
-    save_material_document(spec, mat_dir, maps=maps)
+    if omit_from_ledger:
+        save_material_document(spec, mat_dir, maps=maps)
+    else:
+        built = compile_material(spec, mat_dir, ledger_path=ledger_path)
+        assert built["ok"], built["diagnostics"]
     return mat_dir, ledger_path
 
 
@@ -195,23 +204,29 @@ def test_judge_catches_non_unit_normal(tmp_path: Path):
 
 def test_judge_catches_missing_licence_and_provenance_gap(tmp_path: Path):
     mat_dir, ledger_path = _build_clean_material_dir(tmp_path, omit_from_ledger=True)
-    # Also drop licence from lepa.json source
-    spec = json.loads((mat_dir / "lepa.json").read_text(encoding="utf-8"))
-    del spec["sources"]["clean_src"]["licence"]
-    (mat_dir / "lepa.json").write_text(json.dumps(spec), encoding="utf-8")
 
     res = judge_material(mat_dir, ledger_path=ledger_path)
     assert res["ok"] is False
     codes = {d["code"] for d in res["diagnostics"]}
     assert "PROVENANCE_GAP" in codes or "MISSING_LEDGER" in codes
-    assert "MISSING_LICENCE" in codes
+
+
+def test_judge_catches_sha256_mismatch_against_ledger(tmp_path: Path):
+    mat_dir, ledger_path = _build_clean_material_dir(tmp_path)
+    spec = json.loads((mat_dir / "lepa.json").read_text(encoding="utf-8"))
+    spec["sources"]["clean_src"]["sha256"]["base_color.png"] = "f" * 64
+    (mat_dir / "lepa.json").write_text(json.dumps(spec), encoding="utf-8")
+
+    res = judge_material(mat_dir, ledger_path=ledger_path)
+    assert res["ok"] is False
+    assert any(d["code"] == "PROVENANCE_SHA256_MISMATCH" for d in res["diagnostics"])
 
 
 def test_judge_catches_noai_source_in_training_export(tmp_path: Path):
     mat_dir, ledger_path = _build_clean_material_dir(
         tmp_path,
         source_overrides={"ai_usage": "no-ai"},
-        ingest_source="polyhaven",
+        ingest_source="synthetic",
     )
     res_std = judge_material(mat_dir, ledger_path=ledger_path, export_mode="standard")
     assert res_std["ok"] is True
@@ -219,3 +234,42 @@ def test_judge_catches_noai_source_in_training_export(tmp_path: Path):
     res_train = judge_material(mat_dir, ledger_path=ledger_path, export_mode="training")
     assert res_train["ok"] is False
     assert any(d["code"] == "NO_AI_IN_TRAINING_EXPORT" for d in res_train["diagnostics"])
+
+
+def test_judge_mild_ao_baked_light_uses_supplied_ao_reference(tmp_path: Path):
+    mat_dir, ledger_path = _build_clean_material_dir(tmp_path)
+    from lepa.io_utils import read_image_float, srgb_to_linear
+
+    bc, _ = read_image_float(mat_dir / "textures/base_color.png")
+    ao, _ = read_image_float(mat_dir / "textures/ao.png")
+    mild = srgb_to_linear(bc[:, :, :3]) * (0.5 + 0.5 * ao[:, :, :1])
+    write_png_deterministic(mat_dir / "textures/base_color.png", linear_to_srgb(mild))
+    res = judge_material(mat_dir, ledger_path=ledger_path)
+    assert any(d["code"] == "BAKED_LIGHT" for d in res["diagnostics"]), res["data"]
+
+
+def test_judge_allows_low_variation_roughness_and_soft_normals(tmp_path: Path):
+    mat_dir, ledger_path = _build_clean_material_dir(tmp_path)
+    from lepa.io_utils import read_image_float
+
+    rough, _ = read_image_float(mat_dir / "textures/roughness.png")
+    varied = np.linspace(0.40, 0.42, 256, dtype=np.float32)[:, None]
+    write_png_deterministic(mat_dir / "textures/roughness.png", np.broadcast_to(varied, rough.shape[:2]))
+    normal, _ = read_image_float(mat_dir / "textures/normal.png")
+    softened = np.clip((normal[:, :, :3] * 2.0 - 1.0) * 0.85 * 0.5 + 0.5, 0.0, 1.0)
+    write_png_deterministic(mat_dir / "textures/normal.png", softened)
+    res = judge_material(mat_dir, ledger_path=ledger_path)
+    codes = {d["code"] for d in res["diagnostics"]}
+    assert "FLAT_ROUGHNESS" not in codes
+    assert "NON_UNIT_NORMAL" not in codes
+
+
+def test_judge_darkened_albedo_detects_global_exposure_loss(tmp_path: Path):
+    mat_dir, ledger_path = _build_clean_material_dir(tmp_path)
+    from lepa.io_utils import read_image_float, srgb_to_linear
+
+    bc, _ = read_image_float(mat_dir / "textures/base_color.png")
+    dark = srgb_to_linear(bc[:, :, :3]) * 0.10
+    write_png_deterministic(mat_dir / "textures/base_color.png", linear_to_srgb(dark))
+    res = judge_material(mat_dir, ledger_path=ledger_path)
+    assert any(d["code"] == "ALBEDO_OUT_OF_RANGE" for d in res["diagnostics"])

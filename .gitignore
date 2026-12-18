@@ -7,5 +7,7 @@ build/
 *.egg-info/
 .lepa_tmp/
 examples/out/
-examples/cc0_sources/
-examples/ledger.json
+examples/real_cc0_calib/
+examples/real_cc0_4k/
+examples/meshes/*.bin
+examples/meshes/Barrel_01/

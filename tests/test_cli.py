@@ -47,20 +47,23 @@ def _make_asset(root: Path, asset_id: str, licence: str = "CC0-1.0", ai_usage: s
     write_png_deterministic(d / "normal.png", nrm)
     meta = {
         "id": asset_id,
-        "url": f"https://polyhaven.com/a/{asset_id}",
         "licence": licence,
         "ai_usage": ai_usage,
+        "generator": "tests.test_cli._make_asset",
+        "seed": 7,
         "physical_size_m": [1.0, 1.0],
     }
+    if licence != "owned":
+        meta["url"] = f"https://fab.com/listings/{asset_id}"
     (d / "metadata.json").write_text(json.dumps(meta), encoding="utf-8")
     return d
 
 
 def test_cli_full_pipeline_ingest_masks_build_judge_export(tmp_path: Path):
     ledger = tmp_path / "ledger.json"
-    asset_dir = _make_asset(tmp_path / "assets", "cli_lime")
+    asset_dir = _make_asset(tmp_path / "assets", "cli_lime", licence="owned")
 
-    rc, res = _run_cli(["ingest", str(asset_dir), "--source", "polyhaven", "--ledger", str(ledger)])
+    rc, res = _run_cli(["ingest", str(asset_dir), "--source", "synthetic", "--ledger", str(ledger)])
     assert rc == 0 and res["ok"] is True
 
     # Export raw CC0 asset succeeds

@@ -1,4 +1,4 @@
-"""Tests for the Library Ledger: ingest, validation, redistribution enforcement, raw export."""
+"""Tests for the Library Ledger: ingest, URL/licence provenance, synthetic sources, and raw export."""
 
 import json
 from pathlib import Path
@@ -32,7 +32,7 @@ def test_ingest_cc0_polyhaven_records_all_fields(tmp_path: Path):
     )
     ledger_path = tmp_path / "ledger.json"
     res = ingest_asset(asset_dir, source="polyhaven", ledger_path=ledger_path)
-    assert res["ok"] is True
+    assert res["ok"] is True, res["diagnostics"]
     entry = res["data"]["asset"]
     assert entry["id"] == "plaster_01"
     assert entry["source"] == "polyhaven"
@@ -48,12 +48,102 @@ def test_ingest_cc0_polyhaven_records_all_fields(tmp_path: Path):
     assert "plaster_01" in loaded["data"]["assets"]
 
 
+def test_ingest_polyhaven_rejects_non_polyhaven_url_or_non_cc0_licence(tmp_path: Path):
+    bad_url = _make_asset_folder(
+        tmp_path / "bad_ph_url",
+        {
+            "id": "bad_ph_url",
+            "url": "https://lepa.local/cc0/fake",
+            "licence": "CC0-1.0",
+            "ai_usage": "none",
+            "physical_size_m": [1.0, 1.0],
+        },
+    )
+    ledger_path = tmp_path / "ledger.json"
+    res1 = ingest_asset(bad_url, source="polyhaven", ledger_path=ledger_path)
+    assert res1["ok"] is False
+    assert any(d["code"] == "INVALID_SOURCE_URL" for d in res1["diagnostics"])
+
+    bad_lic = _make_asset_folder(
+        tmp_path / "bad_ph_lic",
+        {
+            "id": "bad_ph_lic",
+            "url": "https://polyhaven.com/a/brick_01",
+            "licence": "CC-BY-4.0",
+            "ai_usage": "none",
+            "physical_size_m": [1.0, 1.0],
+        },
+    )
+    res2 = ingest_asset(bad_lic, source="polyhaven", ledger_path=ledger_path)
+    assert res2["ok"] is False
+    assert any(d["code"] == "INVALID_LICENCE" for d in res2["diagnostics"])
+    assert not ledger_path.exists()
+
+
+def test_ingest_ambientcg_rejects_non_ambientcg_url_or_non_cc0_licence(tmp_path: Path):
+    bad_url = _make_asset_folder(
+        tmp_path / "bad_acg_url",
+        {
+            "id": "bad_acg_url",
+            "url": "https://example.com/Metal001",
+            "licence": "CC0-1.0",
+            "ai_usage": "none",
+            "physical_size_m": [1.0, 1.0],
+        },
+    )
+    ledger_path = tmp_path / "ledger.json"
+    res = ingest_asset(bad_url, source="ambientcg", ledger_path=ledger_path)
+    assert res["ok"] is False
+    assert any(d["code"] == "INVALID_SOURCE_URL" for d in res["diagnostics"])
+    assert not ledger_path.exists()
+
+
+def test_ingest_synthetic_requires_owned_licence_generator_and_seed(tmp_path: Path):
+    missing_gen = _make_asset_folder(
+        tmp_path / "syn_bad",
+        {
+            "id": "syn_bad",
+            "url": "",
+            "licence": "CC0-1.0",
+            "ai_usage": "none",
+            "physical_size_m": [1.0, 1.0],
+        },
+    )
+    ledger_path = tmp_path / "ledger.json"
+    res_bad = ingest_asset(missing_gen, source="synthetic", ledger_path=ledger_path)
+    assert res_bad["ok"] is False
+    codes = {d["code"] for d in res_bad["diagnostics"]}
+    assert "INVALID_LICENCE" in codes
+    assert "MISSING_GENERATOR" in codes
+    assert "MISSING_SEED" in codes
+    assert not ledger_path.exists()
+
+    syn_ok = _make_asset_folder(
+        tmp_path / "syn_ok",
+        {
+            "id": "syn_ok",
+            "licence": "owned",
+            "ai_usage": "none",
+            "generator": "lepa.test.fbm",
+            "seed": 42,
+            "physical_size_m": [1.0, 1.0],
+        },
+    )
+    res_ok = ingest_asset(syn_ok, source="synthetic", ledger_path=ledger_path)
+    assert res_ok["ok"] is True, res_ok["diagnostics"]
+    entry = res_ok["data"]["asset"]
+    assert entry["source"] == "synthetic"
+    assert entry["licence"] == "owned"
+    assert entry["generator"] == "lepa.test.fbm"
+    assert entry["seed"] == 42
+
+
 def test_ingest_missing_licence_is_refused(tmp_path: Path):
     asset_dir = _make_asset_folder(
         tmp_path / "no_lic",
         {
             "id": "no_lic",
-            "url": "https://example.com/no_lic",
+            "url": "https://ambientcg.com/view?id=Metal001",
             "ai_usage": "none",
             "physical_size_m": [1.0, 1.0],
         },
@@ -110,7 +200,7 @@ def test_cc0_asset_raw_export_succeeds(tmp_path: Path):
         tmp_path / "cc0_metal",
         {
             "id": "cc0_metal",
-            "url": "https://ambientcg.com/a/Metal001",
+            "url": "https://ambientcg.com/view?id=Metal001",
             "licence": "CC0-1.0",
             "ai_usage": "none",
             "physical_size_m": [1.0, 1.0],

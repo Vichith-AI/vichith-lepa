@@ -22,13 +22,15 @@ def _build_parser() -> argparse.ArgumentParser:
 
     p_ing = sub.add_parser("ingest", help="Ingest a material asset folder into the ledger")
     p_ing.add_argument("folder")
-    p_ing.add_argument("--source", required=True, choices=["polyhaven", "ambientcg", "capture", "user-fab"])
+    p_ing.add_argument("--source", required=True, choices=["polyhaven", "ambientcg", "capture", "user-fab", "synthetic"])
     p_ing.add_argument("--ledger", default="ledger.json")
     p_ing.add_argument("--id", dest="asset_id")
     p_ing.add_argument("--url")
     p_ing.add_argument("--licence")
     p_ing.add_argument("--ai-usage", dest="ai_usage")
     p_ing.add_argument("--physical-size-m", type=float, dest="physical_size_m")
+    p_ing.add_argument("--generator")
+    p_ing.add_argument("--seed", type=int)
 
     p_exp = sub.add_parser("export-raw", help="Export raw asset files if redistribute=true")
     p_exp.add_argument("asset_id")
@@ -57,7 +59,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
     p_jdg = sub.add_parser("judge", help="Run deterministic quality and provenance judge")
     p_jdg.add_argument("material_dir")
-    p_jdg.add_argument("--ledger", default=None)
+    p_jdg.add_argument("--ledger", default="ledger.json")
     p_jdg.add_argument("--export-mode", choices=["standard", "training"], default="standard")
 
     return parser
@@ -76,10 +78,12 @@ def main(argv: list[str] | None = None) -> int:
                 "licence": args.licence,
                 "ai_usage": args.ai_usage,
                 "physical_size_m": args.physical_size_m,
+                "generator": args.generator,
+                "seed": args.seed,
             }.items()
             if v is not None
         }
-        res = ingest_asset(args.folder, source=args.source, ledger_path=args.ledger, metadata=overrides or None)
+        res = ingest_asset(args.folder, source=args.source, ledger_path=args.ledger, overrides=overrides or None)
     elif args.command == "export-raw":
         res = export_raw_asset(args.asset_id, args.dest_dir, ledger_path=args.ledger)
     elif args.command == "capture":
@@ -126,6 +130,7 @@ def main(argv: list[str] | None = None) -> int:
                 ledger_path=args.ledger,
                 mesh_path=args.mesh,
                 resolution_override=args.resolution,
+                package_dir=sp.parent,
             )
     elif args.command == "judge":
         res = judge_material(args.material_dir, ledger_path=args.ledger, export_mode=args.export_mode)
